@@ -24,13 +24,13 @@ export default function Home() {
     <main className="min-h-screen">
       <section className="px-8 py-20 text-center">
         <h1 className="text-4xl font-bold">NUSBuddy</h1>
-        <p className="mt-4 text-lg">
+        <p className="mt-4 text-lg mb-8">
           Find study buddies, gym partners, and activity partners in NUS.
         </p>
         <Link
           href="/login"
           className="mt-8 rounded-lg bg-blue-600 px-6 py-3 text-white"
-        > 
+        >   
           Get Started
         </Link>
       </section>

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function LoginPage() {
     return (
         <main className="p-8">
@@ -11,9 +13,11 @@ export default function LoginPage() {
                     <div>
                         <input type="password" placeholder="Password"/>
                     </div>
-                    <button className="font-bold">Submit</button>
+                    <button>Submit</button>
                 </form>
-                <button className="mt-10">Don't have an account?</button>
+                <Link className="mt-6 font-bold" href="/register">
+                    Not yet an user?
+                </Link>
             </div>
         </main>
     );
