@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+
 const features = [
   {
     icon: "📚",
@@ -16,7 +19,6 @@ const features = [
   },
 ];
 
-
 export default function Home() {
   return (
     <main className="min-h-screen">
@@ -25,9 +27,12 @@ export default function Home() {
         <p className="mt-4 text-lg">
           Find study buddies, gym partners, and activity partners in NUS.
         </p>
-        <button className="mt-8 rounded-lg bg-blue-600 px-6 py-3 text-white">
+        <Link
+          href="/login"
+          className="mt-8 rounded-lg bg-blue-600 px-6 py-3 text-white"
+        > 
           Get Started
-        </button>
+        </Link>
       </section>
 
       <section className="grid gap-4 px-8 md:grid-cols-3">
@@ -40,5 +45,5 @@ export default function Home() {
         ))}
       </section>
     </main>
-  );
+  );  
 }
