@@ -31,7 +31,7 @@ export default function Home() {
           href="/login"
           className="mt-8 rounded-lg bg-blue-600 px-6 py-3 text-white"
         >   
-          Get Started
+          Get Started!
         </Link>
       </section>
 
