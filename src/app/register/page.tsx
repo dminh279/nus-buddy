@@ -9,8 +9,8 @@ export default function RegisterPage() {
     async function handleRegister(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const lowerCaseEmail = email.trim().toLowerCase();
-    if(!lowerCaseEmail.endsWith("@u.nus.edu") && !lowerCaseEmail.endsWith("@nus.edu.sg")) {
+    const lowerCaseEmail = email.trim().toLowerCase(); //standardizing email input to lowercase & removing whitespace
+    if(!lowerCaseEmail.endsWith("@u.nus.edu")) {
         alert("Please use your NUS email to register.");
         return;
     }
@@ -24,14 +24,13 @@ export default function RegisterPage() {
         alert(error.message);
         return;
     }
-    alert("Account created successfully! Please check your NUS email to confirm your account.");
+    alert("Account created successfully! Please check your NUS email to verify your account.");
     console.log(data);
     }
 
     return (
         <main className="p-8">
-            <h1 className="text-3xl font-bold">Create your NUSBuddy account!</h1>            
-
+            <h1 className="text-3xl font-bold" /* simple registration form */>Create your NUSBuddy account!</h1 >
             <form onSubmit={handleRegister} className="mt-8 mb-2 space-y-2 bg-[#222021] p-3 rounded max-w-1/3">
                 <div>
                     <input

@@ -1,7 +1,7 @@
 import Link from "next/link";
+//homepage of NUSBuddy: 
 
-
-const features = [
+const features = [ //features of NUSBuddy
   {
     icon: "📚",
     title: "Find a Study Buddy",
@@ -35,7 +35,7 @@ export default function Home() {
         </Link>
       </section>
 
-      <section className="grid gap-4 px-8 md:grid-cols-3">
+      <section className="grid gap-4 px-8 md:grid-cols-3"> {/* mapping each feature in the array for easier readability */}
         {features.map((feature) => (
           <div key={feature.title} className="rounded-lg border p-6">
             <div className="text-3xl">{feature.icon}</div>

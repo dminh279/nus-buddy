@@ -9,11 +9,12 @@ export default function LoginPage() {
     const [password, setPassword] = useState("");
     const router = useRouter();
 
+    //login logic
     async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const lowerCaseEmail = email.trim().toLowerCase();
-    if(!lowerCaseEmail.endsWith("@u.nus.edu")) {
+    const lowerCaseEmail = email.trim().toLowerCase(); //standardizing email input to lowercase & removing whitespace
+    if(!lowerCaseEmail.endsWith("@u.nus.edu")) { //checks if email ends with u.nus.edu
         alert("Please use your NUS email ending with @u.nus.edu to log in.");
         return;
     }
@@ -38,7 +39,7 @@ export default function LoginPage() {
             <div /*className="bg-[#800080] p-2"*/>
                 <h1 className="text-3xl font-bold">Log in to your NUSBuddy account!</h1>
 
-                <form onSubmit = {handleLogin} className="mt-8 mb-2 space-y-2 bg-[#222021] p-3 rounded max-w-1/3">
+                <form onSubmit = {handleLogin} className="mt-8 mb-2 space-y-2 bg-[#222021] p-3 rounded max-w-1/3"/*login form*/>
                     <div>
                         <input 
                             type="email" 
@@ -57,7 +58,7 @@ export default function LoginPage() {
                     </div>
                     <button>Submit</button>
                 </form>
-                <Link className="font-bold" href="/register">
+                <Link className="font-bold" href="/register" /* redirects to registration if user does not have an account yet */> 
                     Not yet an user?
                 </Link>
             </div>
