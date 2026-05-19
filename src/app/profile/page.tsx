@@ -1,3 +1,9 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+
 const nusMajors = [ //all majors offered at NUS for the select options
   "Accountancy",
   "Anthropology",
