@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
@@ -78,34 +78,126 @@ const nusMajors = [ //all majors offered at NUS for the select options
   "Other"
 ];
 
-
 export default function ProfilePage() {
+  const [name, setName] = useState("");
+  const [major, setMajor] = useState("");
+  const [yearOfStudy, setYearOfStudy] = useState("");
+  const [studentType, setStudentType] = useState("");
+  const [interests, setInterests] = useState("");
+  const [bio, setBio] = useState("");
+  const [gender, setGender] = useState("");
+
+  const router = useRouter();
+  
+  async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    if (userError || user == null) {
+      alert("You must be logged in to set up a profile.");
+      return;
+    }
+
+    const result = await supabase.from("profiles").insert({ //inserting profile data into Supabase's profiles table.
+      user_id: user.id,
+      name: name,
+      major: major,
+      year_of_study: yearOfStudy,
+      student_type: studentType,
+      interests: interests,
+      bio: bio,
+      gender: gender,
+    });
+    const error = result.error;
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    alert("Profile created successfully~");
+    router.push("/dashboard");
+  }
+
   return (
     <main className="p-8">
       <h1>Set up your profile</h1>
 
-      <form className="space-y-4">
-        <input type="text" placeholder="Name" />
-
-        <input type="text" placeholder="Major" />
-
-        <select className="block bg-white text-black">
-          <option>Year 1</option>
-          <option>Year 2</option>
-          <option>Year 3</option>
-          <option>Year 4</option>
-          <option>Year 5</option>
+      <form onSubmit={handleSaveProfile} className="space-y-4">
+        <div>
+          <input
+            type="text"
+            placeholder="Name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </div>
+        <select
+          className="block bg-white text-black"
+          value={major}
+          onChange={(event) => setMajor(event.target.value)} //mapping each major in the array to an option in the selection
+        > 
+          <option value="">What's your major?</option>
+          {nusMajors.map((major) => (
+            <option key={major} value={major}>
+              {major}
+            </option>
+          ))}
         </select>
 
-        <select className="block bg-white text-black">
-          <option>Local student</option>
-          <option>International student</option>
-          <option>Exchange student</option>
+        <select
+          className="block bg-white text-black"
+          value={gender}
+          onChange={(event) => setGender(event.target.value)}
+        >
+          <option value="">What's your gender?</option>
+          <option value ="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+          <option value="Other">Other</option>
         </select>
 
-        <input type="text" placeholder="Interests" />
+        <select
+          className="block bg-white text-black"
+          value={yearOfStudy}
+          onChange={(event) => setYearOfStudy(event.target.value)}
+        >
+          <option value="">Current year of study?</option>
+          <option value="Year 1">Year 1</option>
+          <option value="Year 2">Year 2</option>
+          <option value="Year 3">Year 3</option>
+          <option value="Year 4">Year 4</option>
+          <option value="Year 5">Year 5</option>
+        </select>
 
-        <textarea placeholder="Short bio" />
+        <select
+          className="block bg-white text-black"
+          value={studentType}
+          onChange={(event) => setStudentType(event.target.value)}
+        >
+          <option value="">What type of student are you?</option>
+          <option value="Local">Local student</option>
+          <option value="International student">International student</option>
+          <option value="Exchange">Exchange student</option>
+        </select>
+
+        <input
+          className="block"
+          type="text"
+          placeholder="Interests"
+          value={interests}
+          onChange={(event) => setInterests(event.target.value)}
+        />
+
+        <textarea
+          className="block"
+          placeholder="Short bio"
+          value={bio}
+          onChange={(event) => setBio(event.target.value)}
+        />
 
         <button type="submit">Save Profile</button>
       </form>

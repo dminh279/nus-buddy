@@ -28,9 +28,28 @@ export default function LoginPage() {
         alert(error.message);
         return;
     }
-    alert("Login successful!");
     console.log(data);
-    router.push("/dashboard");
+    alert("Login successful!");
+    const userId = data.user.id;
+
+    //if profile has been setup->dashboard, otherwise redirect to profile setup
+    const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+    if (profileError) {
+        alert(profileError.message);
+        return;
+    }
+
+    if (profile) { 
+        router.push("/dashboard");
+    } else {
+        alert("Please set up your profile!");
+        router.push("/profile");
+    }
     }
 
 
