@@ -101,16 +101,21 @@ export default function ProfilePage() {
       return;
     }
 
-    const result = await supabase.from("profiles").insert({ //inserting profile data into Supabase's profiles table.
-      user_id: user.id,
-      name: name,
-      major: major,
-      year_of_study: yearOfStudy,
-      student_type: studentType,
-      interests: interests,
-      bio: bio,
-      gender: gender,
-    });
+    const result = await supabase.from("profiles").upsert(
+      {
+        user_id: user.id,
+        name: name,
+        major: major,
+        year_of_study: yearOfStudy,
+        student_type: studentType,
+        interests: interests,
+        bio: bio,
+        gender: gender,
+      },
+      {
+        onConflict: "user_id",
+      }
+    );
     const error = result.error;
 
     if (error) {
@@ -118,7 +123,7 @@ export default function ProfilePage() {
       return;
     }
 
-    alert("Profile created successfully~");
+    alert("Profile updated successfully~");
     router.push("/dashboard");
   }
 

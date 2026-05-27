@@ -9,6 +9,8 @@ export default function RegisterPage() {
     async function handleRegister(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    //alert("submit reached");
+
     const lowerCaseEmail = email.trim().toLowerCase(); //standardizing email input to lowercase & removing whitespace
     if(!lowerCaseEmail.endsWith("@u.nus.edu")) {
         alert("Please use your NUS email to register.");
@@ -24,7 +26,7 @@ export default function RegisterPage() {
         alert(error.message);
         return;
     }
-    alert("Account created successfully! Please check your NUS email to verify your account.");
+    alert("If this email is not registered, a confirmation email will be sent to your email. Otherwise, please proceed to log in.");
     console.log(data);
     }
 
@@ -48,7 +50,7 @@ export default function RegisterPage() {
                         onChange = {(event) => setPassword(event.target.value)}
                     />
                 </div>
-                <button>
+                <button type="submit">
                     Register
                 </button>
             </form>
