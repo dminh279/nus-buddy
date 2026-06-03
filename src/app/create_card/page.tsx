@@ -43,12 +43,12 @@ export default function CreateCardPage() {
       return;
     }
 
-    const result = await supabase.from("cards").insert({ //inserting card data into Supabase's profiles table.
+    const result = await supabase.from("cards").insert({ //inserting card data into Supabase's cards table.
       user_id: user.id,
       title: title,
       category: category,
       description: description,
-      preferred_time: preferredTime,
+      preferred_time: new Date(preferredTime).toISOString(),
       location: location,
     });
     const error = result.error;
@@ -73,12 +73,14 @@ export default function CreateCardPage() {
             placeholder="Title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
+            required
           />
         </div>
         <select
           className="block bg-white text-black"
           value={category}
           onChange={(event) => setCategory(event.target.value)} //mapping each category in the array to an option in the selection
+          required
         > 
           <option value="">Category</option>
           {categoryOptions.map((category) => (
@@ -96,11 +98,12 @@ export default function CreateCardPage() {
         />
 
         <div>
+          <label className="block mb-1">Preferred time</label>
           <input
-            type="text"
-            placeholder="Preferred time"
-            value={preferredTime}
-            onChange={(event) => setPreferredTime(event.target.value)}
+          type="datetime-local"
+          value={preferredTime}
+          onChange={(event) => setPreferredTime(event.target.value)}
+          required
           />
         </div>
 

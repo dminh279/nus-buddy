@@ -13,14 +13,20 @@ type Card = {
   location: string;
 };
 
+function formatTime(time: string) {
+  return new Date(time).toLocaleString("en-SG", {day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,});
+}
+
 export default function CardsPage() {
   const [cards, setCards] = useState<Card[]>([]);
 
   useEffect(() => {
     async function loadCards() {
+      const now = new Date().toISOString();
       const { data, error } = await supabase
       .from("cards")
       .select("id, title, category, description, preferred_time, location")
+      .gte("preferred_time", now) //only show cards with preferred time in the future
 
       if (error) {
         alert(error.message);
@@ -47,7 +53,7 @@ export default function CardsPage() {
             <div className="mt-2">
               <p>Category: {card.category} </p>
               <p>Description: {card.description} </p>
-              <p>Preferred time: {card.preferred_time} </p>
+              <p>Preferred time: {formatTime(card.preferred_time)} </p>
               <p>Location: {card.location} </p>
             </div>
           </div>
