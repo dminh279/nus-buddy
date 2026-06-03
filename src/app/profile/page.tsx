@@ -138,12 +138,14 @@ export default function ProfilePage() {
             placeholder="Name"
             value={name}
             onChange={(event) => setName(event.target.value)}
+            required
           />
         </div>
         <select
           className="block bg-white text-black"
           value={major}
           onChange={(event) => setMajor(event.target.value)} //mapping each major in the array to an option in the selection
+          required
         > 
           <option value="">What's your major?</option>
           {nusMajors.map((major) => (
@@ -157,6 +159,7 @@ export default function ProfilePage() {
           className="block bg-white text-black"
           value={gender}
           onChange={(event) => setGender(event.target.value)}
+          required
         >
           <option value="">What's your gender?</option>
           <option value ="Male">Male</option>
@@ -169,6 +172,7 @@ export default function ProfilePage() {
           className="block bg-white text-black"
           value={yearOfStudy}
           onChange={(event) => setYearOfStudy(event.target.value)}
+          required
         >
           <option value="">Current year of study?</option>
           <option value="Year 1">Year 1</option>
@@ -182,6 +186,7 @@ export default function ProfilePage() {
           className="block bg-white text-black"
           value={studentType}
           onChange={(event) => setStudentType(event.target.value)}
+          required
         >
           <option value="">What type of student are you?</option>
           <option value="Local">Local student</option>
