@@ -45,6 +45,13 @@ export default function CardsPage() {
   return (
     <main className="p-8">
       <h1 className="text-3xl font-bold mb-8">Browse Cards</h1>
+      <button className="mb-8 mr-20 px-6 py-3 bg-blue-600 text-white text-base font-bold rounded"
+      onClick={() => {
+        const sortedCards = [...cards].sort((a, b) => new Date(a.preferred_time).getTime() - new Date(b.preferred_time).getTime());
+        setCards(sortedCards);
+        }}>
+        Recent
+      </button>
 
       <section className="space-y-4">
         {cards.map((card) => ( //mapping cards to display, each card with its details
