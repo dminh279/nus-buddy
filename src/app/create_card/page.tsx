@@ -43,6 +43,15 @@ export default function CreateCardPage() {
       return;
     }
 
+    const chosenTime = new Date(preferredTime); //quick check to not set a card's time in the past. that doesnt make sense.
+    const currentTime = new Date();
+    if (chosenTime < currentTime) {
+      alert("Preferred time cannot be in the past.");
+      return;
+    }
+
+
+
     const result = await supabase.from("cards").insert({ //inserting card data into Supabase's cards table.
       user_id: user.id,
       title: title,
