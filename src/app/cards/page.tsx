@@ -13,8 +13,33 @@ type Card = {
   location: string;
 };
 
+const categoryOptions = [ //all catagories offered for the select options
+  "Study",
+  "Project",
+  "Gym",
+  "Sports",
+  "Food",
+  "Event",
+  "Hangout",
+  "Language Exchange",
+  "Career/Networking",
+  "Gaming",
+  "Music/Arts",
+  "Volunteering",
+  "Travel/Explore Singapore",
+  "New Friends",
+  "Others",
+];
+
 function formatTime(time: string) {
-  return new Date(time).toLocaleString("en-SG", {day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,});
+  return new Date(time).toLocaleString("en-SG", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
 }
 
 export default function CardsPage() {
@@ -25,6 +50,8 @@ export default function CardsPage() {
   const [timeFilter, setTimeFilter] = useState("");
 
   const [customTimeFilter, setCustomTimeFilter] = useState("");
+
+  const [categoryFilter, setCategoryFilter] = useState("");
 
   function matchesTimeFilter(cardTime: string, filter: string) {
     const now = new Date();
@@ -57,13 +84,21 @@ export default function CardsPage() {
     return true;
   }
 
+
+  const searchTerm = searchcard.toLowerCase();
+
   const filteredCards = cards.filter((card) =>
-    card.title.toLowerCase().includes(searchcard.toLowerCase()) ||
-    card.category.toLowerCase().includes(searchcard.toLowerCase()) ||
-    card.description.toLowerCase().includes(searchcard.toLowerCase()) ||
-    card.location.toLowerCase().includes(searchcard.toLowerCase()) ||
-    formatTime(card.preferred_time).toLowerCase().includes(searchcard.toLowerCase())
-  ).filter((card) => matchesTimeFilter(card.preferred_time, timeFilter));
+    card.title.toLowerCase().includes(searchTerm) ||
+    card.category.toLowerCase().includes(searchTerm) ||
+    card.description.toLowerCase().includes(searchTerm) ||
+    card.location.toLowerCase().includes(searchTerm) ||
+    formatTime(card.preferred_time).toLowerCase().includes(searchTerm)
+  ).filter((card) => matchesTimeFilter(card.preferred_time, timeFilter)).filter((card) => {
+    if (categoryFilter === "") {
+      return true;
+    }
+    return card.category === categoryFilter;
+  });
 
   useEffect(() => {
     async function loadCards() {
@@ -97,7 +132,7 @@ export default function CardsPage() {
         className="mb-4 p-2 border rounded w-full max-w-md"
       />
       <h1 className="text-3xl font-bold mb-8">Browse Cards</h1>
-      <button className="mb-8 mr-20 px-6 py-3 bg-blue-600 text-white text-base font-bold rounded"
+      <button className="mb-8 mr-6 px-6 py-3 bg-blue-600 text-white text-base font-bold rounded"
       onClick={() => {
         const sortedCards = [...cards].sort((firstcard, secondcard) => new Date(firstcard.preferred_time).getTime() - new Date(secondcard.preferred_time).getTime());
         setCards(sortedCards);
@@ -106,8 +141,21 @@ export default function CardsPage() {
       </button>
 
       <select
+        className="mb-8 bg-white text-black mr-4"
+        value={categoryFilter}
+        onChange={(event) => setCategoryFilter(event.target.value)}
+      >
+        <option value="">All Categories</option>
+          {categoryOptions.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+        ))}
+      </select>
+
+
+      <select
         className="mb-8 bg-white text-black"
-        placeholder="Filter by time"
         value={timeFilter}
         onChange={(event) => setTimeFilter(event.target.value)}
       >
