@@ -128,10 +128,10 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="p-8">
-      <h1>Set up your profile</h1>
+    <main className="min-h-screen bg-orange-50 p-8 text-gray-900 flex justify-center pt-32">
 
-      <form onSubmit={handleSaveProfile} className="space-y-4">
+      <form onSubmit={handleSaveProfile} className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
+        <h1 className="text-center text-4xl font-bold mb-6 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Set up your profile</h1>
         <div>
           <input
             type="text"
@@ -139,13 +139,14 @@ export default function ProfilePage() {
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
+            className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
           />
         </div>
         <select
-          className="block bg-white text-black"
           value={major}
           onChange={(event) => setMajor(event.target.value)} //mapping each major in the array to an option in the selection
           required
+          className="block w-full rounded-2xl border border-black bg-white px-4 py-3 text-gray-900 outline-none focus:border-red-800"
         > 
           <option value="">What's your major?</option>
           {nusMajors.map((major) => (
@@ -156,10 +157,10 @@ export default function ProfilePage() {
         </select>
 
         <select
-          className="block bg-white text-black"
           value={gender}
           onChange={(event) => setGender(event.target.value)}
           required
+          className="block w-full rounded-2xl border border-black bg-white px-4 py-3 text-gray-900 outline-none focus:border-red-800"
         >
           <option value="">What's your gender?</option>
           <option value ="Male">Male</option>
@@ -169,10 +170,10 @@ export default function ProfilePage() {
         </select>
 
         <select
-          className="block bg-white text-black"
           value={yearOfStudy}
           onChange={(event) => setYearOfStudy(event.target.value)}
           required
+          className="block w-full rounded-2xl border border-black bg-white px-4 py-3 text-gray-900 outline-none focus:border-red-800"
         >
           <option value="">Current year of study?</option>
           <option value="Year 1">Year 1</option>
@@ -183,10 +184,10 @@ export default function ProfilePage() {
         </select>
 
         <select
-          className="block bg-white text-black"
           value={studentType}
           onChange={(event) => setStudentType(event.target.value)}
           required
+          className="block w-full rounded-2xl border border-black bg-white px-4 py-3 text-gray-900 outline-none focus:border-red-800"
         >
           <option value="">What type of student are you?</option>
           <option value="Local">Local student</option>
@@ -195,7 +196,7 @@ export default function ProfilePage() {
         </select>
 
         <input
-          className="block"
+          className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
           type="text"
           placeholder="Interests"
           value={interests}
@@ -203,13 +204,13 @@ export default function ProfilePage() {
         />
 
         <textarea
-          className="block"
+          className="block min-h-32 w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
           placeholder="Short bio"
           value={bio}
           onChange={(event) => setBio(event.target.value)}
         />
 
-        <button type="submit">Save Profile</button>
+        <button type="submit" className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">Save Profile</button>
       </form>
     </main>
   );

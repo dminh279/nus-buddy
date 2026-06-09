@@ -123,15 +123,15 @@ export default function CardsPage() {
   }, []);
 
   return (
-    <main className="p-8">
+    <main className="p-8 bg-orange-50 text-gray-900 min-h-screen">
       <input
         type="text"
-        placeholder="Search cards..."
+        placeholder="Search for cards"
         value={searchcard}
         onChange={(event) => setSearchCard(event.target.value)}
-        className="mb-4 p-2 border rounded w-full max-w-md"
+        className="mb-4 p-2 border rounded w-full max-w-md bg-white"
       />
-      <h1 className="text-3xl font-bold mb-8">Browse Cards</h1>
+      <h1 className="text-5xl font-bold mb-5 mt-5 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Browse Cards</h1>
       <button className="mb-8 mr-6 px-6 py-3 bg-blue-600 text-white text-base font-bold rounded"
       onClick={() => {
         const sortedCards = [...cards].sort((firstcard, secondcard) => new Date(firstcard.preferred_time).getTime() - new Date(secondcard.preferred_time).getTime());
@@ -141,7 +141,7 @@ export default function CardsPage() {
       </button>
 
       <select
-        className="mb-8 bg-white text-black mr-4"
+        className="mb-8 bg-white text-black mr-4 border rounded"
         value={categoryFilter}
         onChange={(event) => setCategoryFilter(event.target.value)}
       >
@@ -155,7 +155,7 @@ export default function CardsPage() {
 
 
       <select
-        className="mb-8 bg-white text-black"
+        className="mb-8 bg-white text-black border rounded"
         value={timeFilter}
         onChange={(event) => setTimeFilter(event.target.value)}
       >
@@ -177,8 +177,8 @@ export default function CardsPage() {
 
       <section className="space-y-4">
         {filteredCards.map((card) => ( //mapping cards to display, each card with its details
-          <div key={card.id} className="border rounded p-4">
-            <h2 className="text-2xl font-bold">{card.title}</h2>
+          <div key={card.id} className="border rounded-s bg-white p-4">
+            <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">{card.title}</h2>
             <div className="mt-2">
               <p>Category: {card.category} </p>
               <p>Description: {card.description} </p>
