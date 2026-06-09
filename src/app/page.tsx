@@ -1,49 +1,130 @@
 import Link from "next/link";
-//homepage of NUSBuddy: 
 
-const features = [ //features of NUSBuddy
+const categories = [
+  { emoji: "📚", title: "Study Buddy" },
+  { emoji: "🏋️", title: "Gym Partner" },
+  { emoji: "🍜", title: "Lunch Mate" },
+  { emoji: "🎯", title: "Activities" },
+];
+
+const steps = [
   {
-    icon: "📚",
-    title: "Find a Study Buddy",
-    description: "Find people taking the same modules or studying for similar goals.",
+    number: "1",
+    title: "Browse cards",
+    description: "Explore students who are looking for similar buddies.",
   },
   {
-    icon: "🏋️",
-    title: "Find a Gym Partner",
-    description: "Connect with someone with similar fitness goals and schedule.",
+    number: "2",
+    title: "Find same interests",
+    description: "Find people whose activities are similar."  ,
   },
   {
-    icon: "🤝",
-    title: "Make New Friends",
-    description: "Meet NUS students through shared interests and activities.",
+    number: "3",
+    title: "Connect and meet",
+    description: "Start chatting and build new connections around the campus.",
   },
 ];
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
-      <section className="px-8 py-20 text-center">
-        <h1 className="text-4xl font-bold">NUSBuddy</h1>
-        <p className="mt-4 text-lg mb-8">
-          Find study buddies, gym partners, and activity partners in NUS.
-        </p>
+    <main className="min-h-screen bg-orange-50 text-gray-900">
+      <nav className="flex items-center justify-between px-10 py-6">
         <Link
-          href="/login"
-          className="mt-8 rounded-lg bg-blue-600 px-6 py-3 text-white"
-        >   
-          Get Started!
+          href="/"
+          className="text-3xl font-extrabold text-red-800 [font-family:var(--font-baloo-bhai-2)]"
+        >
+          NUSBuddy
         </Link>
+
+        <div className="flex items-center gap-4">
+          <Link href="/login" className="font-semibold hover:text-red-800">
+            Log in
+          </Link>
+
+          <Link
+            href="/register"
+            className="rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900"
+          >
+            Sign up
+          </Link>
+        </div>
+      </nav>
+
+      <section className="px-8 py-24 text-center">
+        <h1 className="mx-auto max-w-5xl text-5xl font-extrabold leading-tight text-yellow-600 md:text-7xl [font-family:var(--font-baloo-bhai-2)]">
+          Your campus
+          <br />
+          Your people.
+          <br />
+          One card away.
+        </h1>
+
+        <p className="mx-auto mt-8 max-w-3xl text-xl leading-relaxed text-gray-600">
+          Connect with NUS students who share your goals, schedules, and
+          interests. Find students who share the same goals and interests. Make campus life more vibrant and meaningful!
+        </p>
+
+        <div className="mt-10">
+          <Link href="/login"
+          className="rounded-full bg-red-800 px-10 py-4 text-lg font-bold text-white hover:bg-red-900">
+            Get Started
+          </Link>
+        </div>
+        
       </section>
 
-      <section className="grid gap-4 px-8 md:grid-cols-3"> {/* mapping each feature in the array for easier readability */}
-        {features.map((feature) => (
-          <div key={feature.title} className="rounded-lg border p-6">
-            <div className="text-3xl">{feature.icon}</div>
-            <h2 className="mt-4 text-xl font-semibold">{feature.title}</h2>
-            <p className="mt-2 text-gray-600">{feature.description}</p>
+      <section className="px-8 py-12">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
+            Explore different categories
+          </h2>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-4">
+            {categories.map((category) => (
+              <Link
+                key={category.title}
+                href="/login"
+                className="rounded-2xl bg-white p-5 shadow-sm hover:shadow-md"
+              >
+                <p className="text-3xl">{category.emoji}</p>
+
+                <h3 className="mt-4 text-lg font-bold text-gray-900">
+                  {category.title}
+                </h3>
+              </Link>
+            ))}
           </div>
-        ))}
+        </div>
+      </section>
+
+      <section className="px-8 py-12">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
+            How NUSBuddy works
+          </h2>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {steps.map((step) => (
+              <div
+                key={step.title}
+                className="rounded-2xl bg-white p-5 shadow-sm"
+              >
+                <p className="text-xl font-bold text-red-800">
+                  {step.number}
+                </p>
+
+                <h3 className="mt-3 text-lg font-bold text-red-800">
+                  {step.title}
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-600">
+                  {step.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     </main>
-  );  
+  );
 }

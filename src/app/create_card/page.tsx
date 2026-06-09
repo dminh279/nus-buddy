@@ -72,60 +72,65 @@ export default function CreateCardPage() {
   }
 
   return (
-    <main className="p-8">
-      <h1 className="text-lg font-bold mb-8">Create your card</h1>
+    <main className="min-h-screen bg-orange-50 p-8 text-gray-900 flex justify-center pt-32">
+      <div className="w-full max-w-md">
+        <form onSubmit={handleSaveCard} className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
+          <h1 className="text-center text-4xl font-bold mb-6 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Create your card</h1>
 
-      <form onSubmit={handleSaveCard} className="space-y-3">
-        <div>
-          <input
-            type="text"
-            placeholder="Title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
+          <div>
+            <input
+              type="text"
+              placeholder="Title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              required
+              className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
+            />
+          </div>
+          <select
+            className="block w-full rounded-2xl border border-black bg-white px-4 py-3 text-gray-900 outline-none focus:border-red-800"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)} //mapping each category in the array to an option in the selection
             required
-          />
-        </div>
-        <select
-          className="block bg-white text-black"
-          value={category}
-          onChange={(event) => setCategory(event.target.value)} //mapping each category in the array to an option in the selection
-          required
-        > 
-          <option value="">Category</option>
-          {categoryOptions.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
+          > 
+            <option value="">Category</option>
+            {categoryOptions.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
 
-        <textarea
-          className="block"
-          placeholder="Description"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-
-        <div>
-          <label className="block mb-1">Preferred time</label>
-          <input
-          type="datetime-local"
-          value={preferredTime}
-          onChange={(event) => setPreferredTime(event.target.value)}
-          required
+          <textarea
+            className="block min-h-32 w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
+            placeholder="Description"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
           />
-        </div>
 
-        <div>
-          <input
-            type="text"
-            placeholder="Location"
-            value={location}
-            onChange={(event) => setLocation(event.target.value)}
-          />
-        </div>
-        <button type="submit">Save Card</button>
-      </form>
+          <div>
+            <label className="block mb-1 font-semibold text-gray-700">Preferred time</label>
+            <input
+            type="datetime-local"
+            value={preferredTime}
+            onChange={(event) => setPreferredTime(event.target.value)}
+            required
+            className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
+            />
+          </div>
+
+          <div>
+            <input
+              type="text"
+              placeholder="Location"
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
+            />
+          </div>
+          <button type="submit" className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">Save Card</button>
+        </form>
+      </div>
     </main>
   );
 }
