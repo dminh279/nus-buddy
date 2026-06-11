@@ -186,6 +186,16 @@ export default function CardsPage() {
               <p>Preferred time: {formatTime(card.preferred_time)} </p>
               <p>Location: {card.location} </p>
             </div>
+
+          <button
+            type="button"
+            //note: onclick=> gọi 1 hàm handlesavecard để lưu card vào
+            // mình có thể đổi text của Save Card thành Saved sau khi nút được bấm vào; hiện tại anh để tạm là "Save Card".
+            className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
+          >
+            Save Card 
+          </button>
+
           </div>
         ))}
       </section>
