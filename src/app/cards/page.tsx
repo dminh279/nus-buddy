@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 
+
 type Card = {
   id: string;
   title: string;
@@ -129,10 +130,10 @@ export default function CardsPage() {
         placeholder="Search for cards"
         value={searchcard}
         onChange={(event) => setSearchCard(event.target.value)}
-        className="mb-4 p-2 border rounded w-full max-w-md bg-white"
+        className="mb-4 p-2 border rounded-2xl w-full max-w-md bg-white outline-none focus:border-red-800"
       />
       <h1 className="text-5xl font-bold mb-5 mt-5 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Browse Cards</h1>
-      <button className="mb-8 mr-6 px-6 py-3 bg-blue-600 text-white text-base font-bold rounded"
+      <button className="mb-8 mr-6 px-6 py-3 bg-red-800 text-white text-base font-bold rounded"
       onClick={() => {
         const sortedCards = [...cards].sort((firstcard, secondcard) => new Date(firstcard.preferred_time).getTime() - new Date(secondcard.preferred_time).getTime());
         setCards(sortedCards);
@@ -191,7 +192,7 @@ export default function CardsPage() {
 
       <Link //return to dashboard button
       href="/dashboard"
-      className="mt-4 rounded-lg bg-blue-600 px-6 py-3 text-white inline-block"
+      className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
       >
         Return to dashboard
       </Link>

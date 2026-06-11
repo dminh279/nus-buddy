@@ -128,9 +128,9 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-orange-50 p-8 text-gray-900 flex justify-center pt-32">
+    <main className="min-h-screen bg-orange-50 p-50 text-gray-900 flex justify-center pt-32">
 
-      <form onSubmit={handleSaveProfile} className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
+      <form onSubmit={handleSaveProfile} className="space-y-5 rounded-3xl bg-white p-7 shadow-sm">
         <h1 className="text-center text-4xl font-bold mb-6 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Set up your profile</h1>
         <div>
           <input
