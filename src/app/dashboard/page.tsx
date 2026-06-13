@@ -17,6 +17,11 @@ export default function DashboardPage() {
         className="mt-8 rounded-full bg-white px-6 py-3 font-bold text-red-800 shadow-sm hover:shadow-md">
           Browse Cards
         </Link>
+        <Link
+        href="/saved"
+        className="mt-8 rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">
+          Saved Cards
+        </Link>
       </div>
     </main>
   );

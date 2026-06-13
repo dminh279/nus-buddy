@@ -45,37 +45,30 @@ function formatTime(time: string) {
 
 export default function CardsPage() {
   const [cards, setCards] = useState<Card[]>([]);
-
   const [searchcard, setSearchCard] = useState("");
-
   const [timeFilter, setTimeFilter] = useState("");
-
   const [customTimeFilter, setCustomTimeFilter] = useState("");
-
   const [categoryFilter, setCategoryFilter] = useState("");
 
   function matchesTimeFilter(cardTime: string, filter: string) {
     const now = new Date();
     const cardDate = new Date(cardTime);
+
     if (filter === "today") {
       return cardDate.toDateString() === now.toDateString();
-    }
-    else if (filter === "tomorrow") {
+    } else if (filter === "tomorrow") {
       const tomorrow = new Date(now);
       tomorrow.setDate(tomorrow.getDate() + 1);
       return cardDate.toDateString() === tomorrow.toDateString();
-    }
-    else if (filter === "this_week") {
+    } else if (filter === "this_week") {
       const weekStart = new Date(now);
       weekStart.setDate(weekStart.getDate() - weekStart.getDay());
       const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekEnd.getDate() + 7);
       return cardDate >= weekStart && cardDate < weekEnd;
-    }
-    else if (filter === "this_month") {
+    } else if (filter === "this_month") {
       return cardDate.getMonth() === now.getMonth() && cardDate.getFullYear() === now.getFullYear();
-    }
-    else if (filter === "custom") {
+    } else if (filter === "custom") {
       if (customTimeFilter === "") {
         return true;
       }
@@ -87,7 +80,6 @@ export default function CardsPage() {
 
 
   const searchTerm = searchcard.toLowerCase();
-
   const filteredCards = cards.filter((card) =>
     card.title.toLowerCase().includes(searchTerm) ||
     card.category.toLowerCase().includes(searchTerm) ||
@@ -101,25 +93,50 @@ export default function CardsPage() {
     return card.category === categoryFilter;
   });
 
-  useEffect(() => {
-    async function loadCards() {
-      const now = new Date().toISOString();
-      const { data, error } = await supabase
-      .from("cards")
-      .select("id, title, category, description, preferred_time, location")
-      .gte("preferred_time", now) //only show cards with preferred time in the future
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
-      
-      if (data) {
-        setCards(data);
-      }else {
-        setCards([]);
-      }
+  async function handleSaveCard(cardId: string) { //to handle the save card button
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    if (userError || user == null) {
+      alert("You must be logged in to save a card.");
+      return;
     }
+
+    const { error } = await supabase.from("saved_cards").insert({
+      user_id: user.id,
+      card_id: cardId,
+    });
+
+    if (error) {
+      alert(error.message); //not error.message to avoid confusion
+      return;
+    }
+
+    alert("Card saved!");
+  }
+  
+  async function loadCards() {
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
+    .from("cards")
+    .select("id, title, category, description, preferred_time, location")
+    .gte("preferred_time", now) //only show cards with preferred time in the future
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+    
+    if (data) {
+      setCards(data);
+    }else {
+      setCards([]);
+    }
+  }
+
+  useEffect(() => {
     loadCards();
   }, []);
 
@@ -189,8 +206,7 @@ export default function CardsPage() {
 
           <button
             type="button"
-            //note: onclick=> gọi 1 hàm handlesavecard để lưu card vào
-            // mình có thể đổi text của Save Card thành Saved sau khi nút được bấm vào; hiện tại anh để tạm là "Save Card".
+            onClick={() => handleSaveCard(card.id)}
             className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
           >
             Save Card 
@@ -199,13 +215,22 @@ export default function CardsPage() {
           </div>
         ))}
       </section>
+      
+      <div className="flex gap-4">
+        <Link //return to dashboard button
+        href="/dashboard"
+        className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
+        >
+          Return to dashboard
+        </Link>
+        <Link //view saved cards button
+        href="/saved"
+        className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
+        >
+          View Saved Cards
+        </Link>
 
-      <Link //return to dashboard button
-      href="/dashboard"
-      className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
-      >
-        Return to dashboard
-      </Link>
+        </div>
     </main>
   );
 }

@@ -128,7 +128,9 @@ export default function CreateCardPage() {
               className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
             />
           </div>
-          <button type="submit" className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">Save Card</button>
+          <button type="submit" className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">
+            Save Card
+          </button>
         </form>
       </div>
     </main>
