@@ -106,7 +106,6 @@ export default function SavedCardsPage() {
     }
 
     setSavedCards(savedCards.filter((card) => card.id !== cardId));
-    alert("Unsaved successfully!");
   }
 
   return (

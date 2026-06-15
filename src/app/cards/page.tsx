@@ -49,6 +49,7 @@ export default function CardsPage() {
   const [timeFilter, setTimeFilter] = useState("");
   const [customTimeFilter, setCustomTimeFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [savedCardIds, setSavedCardIds] = useState<string[]>([]);
 
   function matchesTimeFilter(cardTime: string, filter: string) {
     const now = new Date();
@@ -93,11 +94,45 @@ export default function CardsPage() {
     return card.category === categoryFilter;
   });
 
+  async function loadSavedCardIds() {
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    if (userError || user == null) {
+      return;
+    }
+
+    const { data: savedRows, error: savedError } = await supabase 
+    .from("saved_cards")
+    .select("card_id")
+    .eq("user_id", user.id);
+
+    if (savedError) {
+      return;
+    }
+
+    if (savedRows) {
+      setSavedCardIds(savedRows.map((row) => row.card_id));
+    }
+  }
 
   async function handleSaveCard(cardId: string) { //to handle the save card button
     const getUser = await supabase.auth.getUser();
     const user = getUser.data.user;
     const userError = getUser.error;
+
+    const isAlreadySaved = savedCardIds.includes(cardId);
+
+    if (isAlreadySaved) {
+      const { error } = await supabase.from("saved_cards").delete().eq("user_id", user?.id).eq("card_id", cardId);
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      setSavedCardIds(savedCardIds.filter((id) => id !== cardId));
+      return;
+    }
 
     if (userError || user == null) {
       alert("You must be logged in to save a card.");
@@ -114,7 +149,7 @@ export default function CardsPage() {
       return;
     }
 
-    alert("Card saved!");
+    setSavedCardIds([...savedCardIds, cardId]);
   }
   
   async function loadCards() {
@@ -138,6 +173,7 @@ export default function CardsPage() {
 
   useEffect(() => {
     loadCards();
+    loadSavedCardIds();
   }, []);
 
   return (
@@ -147,7 +183,7 @@ export default function CardsPage() {
         placeholder="Search for cards"
         value={searchcard}
         onChange={(event) => setSearchCard(event.target.value)}
-        className="mb-4 p-2 border rounded-2xl w-full max-w-md bg-white outline-none focus:border-red-800"
+        className="mb-4 p-2 border rounded-2xl w-full max-w-md bg-white outline-none focus:border-red-800 hover:shadow-xl"
       />
       <h1 className="text-5xl font-bold mb-5 mt-5 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Browse Cards</h1>
       <button className="mb-8 mr-6 px-6 py-3 bg-red-800 text-white text-base font-bold rounded"
@@ -207,9 +243,11 @@ export default function CardsPage() {
           <button
             type="button"
             onClick={() => handleSaveCard(card.id)}
-            className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
+            className={savedCardIds.includes(card.id) 
+              ? "mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900" 
+              : "mt-4 rounded-md bg-white px-4 py-2 text-red-800 border border-red-800 hover:shadow-xl" }
           >
-            Save Card 
+            {savedCardIds.includes(card.id) ? "Unsave Card" : "Save Card"}
           </button>
 
           </div>
@@ -229,7 +267,6 @@ export default function CardsPage() {
         >
           View Saved Cards
         </Link>
-
         </div>
     </main>
   );
