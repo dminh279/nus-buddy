@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
+import { error } from "console";
 
 
 type Card = {
@@ -12,6 +13,7 @@ type Card = {
   description: string;
   preferred_time: string;
   location: string;
+  user_id: string;
 };
 
 const categoryOptions = [ //all catagories offered for the select options
@@ -50,6 +52,7 @@ export default function CardsPage() {
   const [customTimeFilter, setCustomTimeFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [savedCardIds, setSavedCardIds] = useState<string[]>([]);
+  const [requestCardIds, setRequestCardIds] = useState<string[]>([]);
 
   function matchesTimeFilter(cardTime: string, filter: string) {
     const now = new Date();
@@ -113,8 +116,73 @@ export default function CardsPage() {
     }
 
     if (savedRows) {
-      setSavedCardIds(savedRows.map((row) => row.card_id));
+      setSavedCardIds(savedRows.map((row) => row.card_id)); //set the saved card ids to the state
     }
+  }
+
+  async function loadRequestCardIds() {
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    if (userError || user == null) {
+      return;
+    }
+
+    const { data: savedRows, error: savedError } = await supabase 
+    .from("card_requests")
+    .select("card_id")
+    .eq("sender_id", user.id);
+
+    if (savedError) {
+      return;
+    }
+
+    if (savedRows) {
+      setRequestCardIds(savedRows.map((row) => row.card_id)); //set the requested card ids to the state
+    }
+  }
+
+  async function handleRequestCard(card: Card) { //to handle the interest card button
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    const isAlreadyInterested = requestCardIds.includes(card.id);
+
+    if (isAlreadyInterested) {
+      const { error } = await supabase.from("card_requests").delete().eq("sender_id", user?.id).eq("card_id", card.id);
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      setRequestCardIds(requestCardIds.filter((id) => id !== card.id));
+      return;
+    }
+
+    if (userError || user == null) {
+      alert("You must be logged in to request a card.");
+      return;
+    }
+
+    if (user.id === card.user_id) {
+      alert("You cannot request your own card.");
+      return;
+    }
+
+    const { error } = await supabase.from("card_requests").insert({
+      sender_id: user.id,
+      card_id: card.id,
+      receiver_id: card.user_id,
+      status: "pending",
+    });
+
+    if (error) {
+      alert(error.message); //not error.message to avoid confusion
+      return;
+    }
+
+    setRequestCardIds([...requestCardIds, card.id]);
   }
 
   async function handleSaveCard(cardId: string) { //to handle the save card button
@@ -156,7 +224,7 @@ export default function CardsPage() {
     const now = new Date().toISOString();
     const { data, error } = await supabase
     .from("cards")
-    .select("id, title, category, description, preferred_time, location")
+    .select("id, title, category, description, preferred_time, location, user_id")
     .gte("preferred_time", now) //only show cards with preferred time in the future
 
     if (error) {
@@ -174,6 +242,7 @@ export default function CardsPage() {
   useEffect(() => {
     loadCards();
     loadSavedCardIds();
+    loadRequestCardIds();
   }, []);
 
   return (
@@ -240,6 +309,7 @@ export default function CardsPage() {
               <p>Location: {card.location} </p>
             </div>
 
+          <div className="flex gap-4">
           <button
             type="button"
             onClick={() => handleSaveCard(card.id)}
@@ -250,7 +320,17 @@ export default function CardsPage() {
             {savedCardIds.includes(card.id) ? "Unsave Card" : "Save Card"}
           </button>
 
+          <button
+            type="button"
+            onClick={() => handleRequestCard(card)}
+            className={requestCardIds.includes(card.id)
+              ? "mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
+              : "mt-4 rounded-md bg-white px-4 py-2 text-red-800 border border-red-800 hover:shadow-xl"}
+          >
+            {requestCardIds.includes(card.id) ? "Interested" : "Interest"}
+          </button>
           </div>
+        </div>
         ))}
       </section>
       
@@ -266,6 +346,12 @@ export default function CardsPage() {
         className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
         >
           View Saved Cards
+        </Link>
+        <Link //view requested cards button
+        href="/requests"
+        className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
+        >
+          View Requested Cards
         </Link>
         </div>
     </main>

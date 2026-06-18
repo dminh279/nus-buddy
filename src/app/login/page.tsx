@@ -33,7 +33,6 @@ export default function LoginPage() {
     }
 
     console.log(data);
-    alert("Login successful!");
 
     const userId = data.user.id;
 
