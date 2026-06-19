@@ -13,6 +13,18 @@ type Card = {
   location: string;
 };
 
+type CardRequest = {
+  id: string;
+  card_id: string;
+  sender_id: string;
+  receiver_id: string;
+  status: string;
+};
+
+type RequestWithCard = {
+  request: CardRequest;
+  card: Card;
+};
 
 function formatTime(time: string) {
   return new Date(time).toLocaleString("en-SG", {
@@ -26,7 +38,7 @@ function formatTime(time: string) {
 }
 
 export default function RequestedCardsPage() {
-  const [requestedCards, setRequestedCards] = useState<Card[]>([]);
+  const [requestedItems, setRequestedItems] = useState<RequestWithCard[]>([]);
 
   async function loadRequestedCards() {
     const getUser = await supabase.auth.getUser();
@@ -42,7 +54,7 @@ export default function RequestedCardsPage() {
     //then we get the full data for each of these card id from the"cards" table
     const { data: requestedRows, error: requestedError } = await supabase 
     .from("card_requests")
-    .select("card_id")
+    .select("id, card_id, sender_id, receiver_id, status")
     .eq("sender_id", user.id);
 
     if (requestedError) {
@@ -58,7 +70,7 @@ export default function RequestedCardsPage() {
     }
 
     if (cardIds.length === 0) {
-      setRequestedCards([]);
+      setRequestedItems([]);
       return;
     }
 
@@ -72,11 +84,23 @@ export default function RequestedCardsPage() {
       return;
     }
     
-    if (cards) {
-      setRequestedCards(cards);
-    } else {
-      setRequestedCards([]);
+    let combinedItems: RequestWithCard[] = [];
+
+    if (requestedRows && cards) {
+      for (let i = 0; i < requestedRows.length; i++) {
+        const request = requestedRows[i];
+        const matchingCard = cards.find((card) => card.id === request.card_id);
+
+        if (matchingCard) {
+          combinedItems.push({
+            request: request,
+            card: matchingCard,
+          });
+        }
+      }
     }
+
+    setRequestedItems(combinedItems);
   }
 
   useEffect(() => {
@@ -84,7 +108,7 @@ export default function RequestedCardsPage() {
   }, []);
 
   //to handle unrequest card
-  async function handleUnrequestCard(cardId: string) {
+  async function handleUnrequestCard(request: CardRequest) {
     const getUser = await supabase.auth.getUser();
     const user = getUser.data.user;
     const userError = getUser.error;
@@ -94,46 +118,72 @@ export default function RequestedCardsPage() {
       return;
     }
 
-    const { error } = await supabase
+    if (request.status !== "pending") {
+      alert("You can only unrequest pending requests.");
+      return;
+    }
+  
+    const { data: deletedRows, error } = await supabase
     .from("card_requests")
     .delete()
+    .eq("id", request.id)
     .eq("sender_id", user.id)
-    .eq("card_id", cardId);
+    .eq("status", "pending")
+    .select();
 
     if (error) {
       alert(error.message);
       return;
     }
 
-    setRequestedCards(requestedCards.filter((card) => card.id !== cardId));
+    if (!deletedRows || deletedRows.length === 0) {
+      alert("No pending request was removed.");
+      return;
+    }
+
+    setRequestedItems(requestedItems.filter((item) => item.card.id !== request.card_id));
   }
 
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
       <h1 className="text-5xl font-bold mb-5 mt-5 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Requested Cards</h1>
 
-      {requestedCards.length === 0 && (
+      {requestedItems.length === 0 && (
         <p className="mb-6 text-2xl font-bold">You have not requested any cards yet!</p>
       )}
 
       <section className="space-y-4">
-        {requestedCards.map((card) => ( //mapping cards to display, each card with its details
-          <div key={card.id} className="border rounded-s bg-white p-4">
-            <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">{card.title}</h2>
+        {requestedItems.map((item) => ( //mapping cards to display, each card with its details
+          <div key={item.request.id} className="border rounded-s bg-white p-4">
+            <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">{item.card.title}</h2>
             <div className="mt-2">
-              <p>Category: {card.category} </p>
-              <p>Description: {card.description} </p>
-              <p>Preferred time: {formatTime(card.preferred_time)} </p>
-              <p>Location: {card.location} </p>
+              <p>Category: {item.card.category} </p>
+              <p>Description: {item.card.description} </p>
+              <p>Preferred time: {formatTime(item.card.preferred_time)} </p>
+              <p>Location: {item.card.location} </p>
             </div>
 
-          <button
-            type="button"
-            onClick={() => handleUnrequestCard(card.id)}
-            className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
-          >
-            Unrequest Card 
-          </button>
+          {item.request.status === "pending" && (
+            <button
+              type="button"
+              onClick={() => handleUnrequestCard(item.request)}
+              className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
+            >
+              Unrequest Card 
+            </button>
+          )}
+
+          {item.request.status === "rejected" && (
+            <p className="font-bold mt-4 text-red-800 text-lg">
+              Your request has been rejected.
+            </p>
+          )}
+
+          {item.request.status === "accepted" && (
+            <p className="font-bold mt-4 text-green-800">
+              Your request has been accepted.
+            </p>
+          )}
 
           </div>
         ))}

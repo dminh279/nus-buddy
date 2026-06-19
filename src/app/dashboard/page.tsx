@@ -27,13 +27,12 @@ export default function DashboardPage() {
         className="mt-8 rounded-full bg-white px-6 py-3 font-bold text-red-800 shadow-sm hover:shadow-md">
           My Requests
         </Link> 
-        {/*
+        {
         <Link
         href="/received_requests"
         className="mt-8 rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">
           Requests Received
          </Link>
-          */
         }
         </div>
     </main>

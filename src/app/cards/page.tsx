@@ -178,7 +178,7 @@ export default function CardsPage() {
     });
 
     if (error) {
-      alert(error.message); //not error.message to avoid confusion
+      alert(error.message); //Supabase error message(có nên show không bởi có thể bị expose cách implement database ra..?)
       return;
     }
 
@@ -213,7 +213,7 @@ export default function CardsPage() {
     });
 
     if (error) {
-      alert(error.message); //not error.message to avoid confusion
+      alert(error.message);
       return;
     }
 
