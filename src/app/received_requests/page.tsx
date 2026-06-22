@@ -41,7 +41,6 @@ function formatTime(time: string) {
 export default function ReceivedRequestsPage() {
   const [receivedRequests, setReceivedRequests] = useState<RequestWithCard[]>([]);
 
-  /* remarks: chưa hoạt động được
   async function handleMatchCard(request: CardRequest) {
     //function to handle accepting a card request, which creates a match in the "matches" table and deletes the request from the "card_requests" table
     const getUser = await supabase.auth.getUser();
@@ -85,8 +84,6 @@ export default function ReceivedRequestsPage() {
     alert("You have accepted the card request! A match has been created.");
     loadReceivedRequests(); //refresh the list of received requests after accepting
   }
-  */
-
 
   //updates status of request to "rejected" on sender's and removes the request form receiver's list of received requests
 
@@ -119,7 +116,6 @@ export default function ReceivedRequestsPage() {
       return;
     }
 
-    alert("You have declined the card request.");
     loadReceivedRequests(); //refresh the list of received requests after declining
   }
 
@@ -212,8 +208,8 @@ export default function ReceivedRequestsPage() {
 
           <button
             type="button"
-            //onClick={() => handleMatchCard(item.request)}
-            className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
+            onClick={() => handleMatchCard(item.request)}
+            className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
           >
             Match
           </button>
@@ -221,7 +217,7 @@ export default function ReceivedRequestsPage() {
           <button
             type="button"
             onClick={() => handleDeclineCard(item.request)}
-            className="mt-4 inline-block ml-2 rounded-md bg-red-800 px-4 py-2 text-white"
+            className="mt-4 inline-block ml-2 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
           >
             Decline 
           </button>

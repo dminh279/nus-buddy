@@ -167,7 +167,7 @@ export default function RequestedCardsPage() {
             <button
               type="button"
               onClick={() => handleUnrequestCard(item.request)}
-              className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
+              className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
             >
               Unrequest Card 
             </button>
