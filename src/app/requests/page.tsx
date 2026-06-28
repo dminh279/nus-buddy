@@ -180,7 +180,7 @@ export default function RequestedCardsPage() {
           )}
 
           {item.request.status === "accepted" && (
-            <p className="font-bold mt-4 text-green-800">
+            <p className="font-bold mt-4 text-green-800 text-lg">
               Your request has been accepted.
             </p>
           )}

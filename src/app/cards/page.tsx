@@ -298,6 +298,10 @@ export default function CardsPage() {
         />
       )}
 
+      {cards.length > 0 && filteredCards.length === 0 && (
+        <p className="mb-6 text-2xl font-bold">No cards found</p>
+      )}
+
       <section className="space-y-4">
         {filteredCards.map((card) => ( //mapping cards to display, each card with its details
           <div key={card.id} className="border rounded-s bg-white p-4">
