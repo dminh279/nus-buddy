@@ -1,0 +1,283 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+
+type Message = {
+  id: number;
+  match_id: number;
+  sender_id: string;
+  content: string;
+  created_at: string;
+};
+
+export default function ChatPage() {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [newMessage, setNewMessage] = useState("");
+  const [currentUserId, setCurrentUserId] = useState("");
+  const [accessError, setAccessError] = useState("");
+
+  const params = useParams();
+  let matchId = 0;
+
+  if (typeof params.matchId === "string") {
+    matchId = Number(params.matchId);
+  }
+
+  //checks if the user has access to the chat; fixing the bug that users can access /chat/anything
+  async function checkChatAccess() {
+    if (!Number.isInteger(matchId) || matchId <= 0) {
+      setAccessError("Invalid chat link");
+      return false;
+    }
+
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    if (userError || user == null) {
+      setAccessError("You must be logged in to view this chat");
+      return false;
+    }
+
+    setCurrentUserId(user.id);
+
+    const { data: matchRows, error: matchError } = await supabase
+      .from("matches")
+      .select("id")
+      .eq("id", matchId)
+      .or("user_a_id.eq." + user.id + ",user_b_id.eq." + user.id);
+
+    if (matchError) {
+      setAccessError(matchError.message);
+      return false;
+    }
+
+    if (!matchRows || matchRows.length === 0) {
+      setAccessError("This chat either does not exist or you do not have access to it");
+      return false;
+    }
+
+    return true;
+  }
+
+  async function loadMessages() {
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    if (userError || user == null) {
+      alert("You must be logged in to view chat.");
+      return;
+    }
+
+    setCurrentUserId(user.id);
+
+    const { data, error } = await supabase
+      .from("messages")
+      .select("id, match_id, sender_id, content, created_at")
+      .eq("match_id", matchId)
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    if (data) {
+      setMessages(data);
+    } else {
+      setMessages([]);
+    }
+  }
+
+  async function sendMessage() {
+    const trimmedMessage = newMessage.trim();
+
+    if (trimmedMessage === "") {
+      return;
+    }
+
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    if (userError || user == null) {
+      alert("You must be logged in to send messages.");
+      return;
+    }
+
+    const { error } = await supabase.from("messages").insert({
+      match_id: matchId,
+      sender_id: user.id,
+      content: trimmedMessage,
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    setNewMessage("");
+  }
+
+  //loads old messages first and then starts listening for new messages in realtimee
+  useEffect(() => {
+    let isCancelled = false;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    async function setupChat() {
+      setAccessError("");
+
+      const hasAccess = await checkChatAccess();
+
+      //stops if user has left the page while access checking is still running.
+      if (isCancelled) {
+        return;
+      }
+
+      if (!hasAccess) {
+        return;
+      }
+
+      await loadMessages();
+
+      //stops if user has left the page while messages are still loading.
+      if (isCancelled) {
+        return;
+      }
+      /*
+      // creates a unique real-time channel for this specific chat 
+      // remarks: date.now() is used to make sure that the channel name is unique
+      // every time the user leaves chat page and comes back again, a new channel is created and the old one is removed.
+      */
+      const channelName = "match-messages-for-" + matchId + "-" + Date.now();
+      channel = supabase.channel(channelName);
+
+      //real-time update for newly sent messages 
+      channel.on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: "match_id=eq." + matchId,
+        },
+        (payload) => {
+          const insertedMessage = payload.new as Message;
+
+          setMessages((currentMessages) => [
+            ...currentMessages,
+            insertedMessage,
+          ]);
+        }
+      );
+
+      channel.subscribe();
+    }
+
+    setupChat();
+
+    //removes the realtime channele when leaving the chat page.
+    return () => {
+      isCancelled = true;
+
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
+    };
+  }, [matchId]);
+
+  return (
+    <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
+      <h1 className="mb-5 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+        Chat
+      </h1>
+
+      {accessError !== "" && (
+        <div className="rounded border bg-white p-4">
+          <p className="text-xl font-bold text-red-800">{accessError}</p>
+          <Link
+            href="/matches"
+            className="inline-block rounded-lg bg-red-800 px-6 py-3 text-white mt-6 flex gap-4"
+          >
+            Back to matches
+          </Link>
+        </div>
+      )}
+
+      {accessError === "" && (
+        <>
+          <section className="mb-6 min-h-[400px] space-y-3 rounded border bg-white p-4">
+            {messages.length === 0 && (
+              <p className="text-gray-500">
+                No messages yet. Start the conversation!
+              </p>
+            )}
+
+            {messages.map((message) => {
+              const isCurrentUser = message.sender_id === currentUserId;
+
+              return (
+                <div key={message.id} className = {
+                  /*
+                  //remarks: đang muốn là box tin nhắn của user hiện tại sẽ hiện bên phải, còn của người kia thì là bên trái. hiện tại anh chưa làm được nên để đấy
+                  //also một bug nữa là nếu tin nhắn quá dài thì chưa xuống dòng được mà bị mất, hiện tại anh để đây fix sau.
+                  */
+                  isCurrentUser
+                    ? "max-w-md rounded-lg border bg-red-800 p-3 text-white"
+                    : "max-w-md rounded-lg border bg-orange-50 p-3 text-gray-900"
+                }>
+                  <p>{message.content}</p>
+
+                  <p className="mt-1 text-xs opacity-70">
+                    {new Date(message.created_at).toLocaleString("en-SG")}
+                  </p>
+                </div>
+              );
+            })}
+          </section>
+
+          <div className="flex gap-3">
+            <input
+              type="text"
+              value={newMessage}
+              onChange={(event) => setNewMessage(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  sendMessage();
+                }
+              }}
+              placeholder="Type a message..."
+              className="w-full rounded border bg-white p-3 outline-none focus:border-red-800"
+            />
+
+            <button
+              type="button"
+              onClick={sendMessage}
+              className="rounded bg-red-800 px-6 py-3 text-white"
+            >
+              Send
+            </button>
+          </div>
+        </>
+      )}
+      <div className="mt-6 flex gap-4">
+        <Link
+          href="/matches"
+          className="inline-block rounded-lg bg-red-800 px-6 py-3 text-white"
+        >
+          Back to matches
+        </Link>
+        <Link
+          href="/dashboard"
+          className="inline-block rounded-lg bg-red-800 px-6 py-3 text-white"
+        >
+          Return to dashboard
+        </Link>
+      </div>
+    </main>
+  );
+}

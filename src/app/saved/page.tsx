@@ -244,14 +244,13 @@ export default function SavedCardsPage() {
               <p>Location: {card.location} </p>
             </div>
 
-          <button
-            type="button"
-            onClick={() => handleUnsaveCard(card.id)}
-            className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
-          >
-            Unsave Card 
-          </button>
-
+            <button
+              type="button"
+              onClick={() => handleUnsaveCard(card.id)}
+              className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
+            >
+              Unsave Card 
+            </button>
           </div>
         ))}
       </section>

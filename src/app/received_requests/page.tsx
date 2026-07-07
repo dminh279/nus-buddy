@@ -52,6 +52,23 @@ export default function ReceivedRequestsPage() {
       return;
     }
 
+    //checks if request has already been matched to avoid duplicates
+    const { data: existingMatches, error: existingMatchError } = await supabase
+      .from("matches")
+      .select("id")
+      .eq("request_id", request.id);
+
+    if (existingMatchError) {
+      alert(existingMatchError.message);
+      return;
+    }
+
+    if (existingMatches && existingMatches.length > 0) {
+      alert("This request has already been matched.");
+      loadReceivedRequests();
+      return;
+    }
+
     //first we insert a new match into the "matches" table with the card id and the user id as the receiver
     const { error: matchError } = await supabase
     .from("matches")

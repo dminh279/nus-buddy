@@ -313,26 +313,26 @@ export default function CardsPage() {
               <p>Location: {card.location} </p>
             </div>
 
-          <div className="flex gap-4">
-          <button
-            type="button"
-            onClick={() => handleSaveCard(card.id)}
-            className={savedCardIds.includes(card.id) 
-              ? "mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900" 
-              : "mt-4 rounded-md bg-white px-4 py-2 text-red-800 border border-red-800 hover:shadow-xl" }
-          >
-            {savedCardIds.includes(card.id) ? "Unsave Card" : "Save Card"}
-          </button>
+            <div className="flex gap-4">
+            <button
+              type="button"
+              onClick={() => handleSaveCard(card.id)}
+              className={savedCardIds.includes(card.id) 
+                ? "mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900" 
+                : "mt-4 rounded-md bg-white px-4 py-2 text-red-800 border border-red-800 hover:shadow-xl" }
+            >
+              {savedCardIds.includes(card.id) ? "Unsave Card" : "Save Card"}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => handleRequestCard(card)}
-            className={requestCardIds.includes(card.id)
-              ? "mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
-              : "mt-4 rounded-md bg-white px-4 py-2 text-red-800 border border-red-800 hover:shadow-xl"}
-          >
-            {requestCardIds.includes(card.id) ? "Interested" : "Interest"}
-          </button>
+            <button
+              type="button"
+              onClick={() => handleRequestCard(card)}
+              className={requestCardIds.includes(card.id)
+                ? "mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
+                : "mt-4 rounded-md bg-white px-4 py-2 text-red-800 border border-red-800 hover:shadow-xl"}
+            >
+              {requestCardIds.includes(card.id) ? "Interested" : "Interest"}
+            </button>
           </div>
         </div>
         ))}

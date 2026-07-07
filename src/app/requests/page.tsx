@@ -163,27 +163,27 @@ export default function RequestedCardsPage() {
               <p>Location: {item.card.location} </p>
             </div>
 
-          {item.request.status === "pending" && (
-            <button
-              type="button"
-              onClick={() => handleUnrequestCard(item.request)}
-              className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
-            >
-              Unrequest Card 
-            </button>
-          )}
+            {item.request.status === "pending" && (
+              <button
+                type="button"
+                onClick={() => handleUnrequestCard(item.request)}
+                className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
+              >
+                Unrequest Card 
+              </button>
+            )}
 
-          {item.request.status === "rejected" && (
-            <p className="font-bold mt-4 text-red-800 text-lg">
-              Your request has been rejected.
-            </p>
-          )}
+            {item.request.status === "rejected" && (
+              <p className="font-bold mt-4 text-red-800 text-lg">
+                Your request has been rejected.
+              </p>
+            )}
 
-          {item.request.status === "accepted" && (
-            <p className="font-bold mt-4 text-green-800 text-lg">
-              Your request has been accepted.
-            </p>
-          )}
+            {item.request.status === "accepted" && (
+              <p className="font-bold mt-4 text-green-800 text-lg">
+                Your request has been accepted.
+              </p>
+            )}
 
           </div>
         ))}
