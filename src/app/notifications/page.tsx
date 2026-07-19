@@ -30,13 +30,12 @@ export default function NotificationsPage() {
       return;
     }
 
-    const { data: notificationRows, error: notificationError } =
-      await supabase
-        .from("notifications")
-        .select("*")
-        .eq("recipient_id", user.id)
-        .eq("is_read", false)
-        .order("created_at", { ascending: false });
+    const { data: notificationRows, error: notificationError } = await supabase
+      .from("notifications")
+      .select("*")
+      .eq("recipient_id", user.id)
+      .eq("is_read", false)
+      .order("created_at", { ascending: false });
 
     if (notificationError) {
       alert(notificationError.message);
@@ -59,8 +58,7 @@ export default function NotificationsPage() {
 
     setNotifications((currentNotifications) =>
       currentNotifications.filter(
-        (currentNotification) =>
-          currentNotification.id !== notification.id
+        (currentNotification) => currentNotification.id !== notification.id
       )
     );
 
@@ -80,17 +78,12 @@ export default function NotificationsPage() {
       </h1>
 
       {notifications.length === 0 && (
-        <p className="mb-6 text-2xl font-bold">
-          No notifications found
-        </p>
+        <p className="mb-6 text-2xl font-bold">No notifications found</p>
       )}
 
       <section className="space-y-4">
         {notifications.map((notification) => (
-          <div
-            key={notification.id}
-            className="rounded-s border bg-white p-4"
-          >
+          <div key={notification.id} className="rounded-s border bg-white p-4">
             <div className="flex items-start justify-between gap-6">
               <div>
                 <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">
@@ -101,18 +94,14 @@ export default function NotificationsPage() {
                   <p>{notification.message}</p>
 
                   <p className="mt-1 text-sm text-gray-500">
-                    {new Date(
-                      notification.created_at
-                    ).toLocaleString("en-SG")}
+                    {new Date(notification.created_at).toLocaleString("en-SG")}
                   </p>
                 </div>
 
                 {notification.link && (
                   <button
                     type="button"
-                    onClick={() =>
-                      handleViewNotification(notification)
-                    }
+                    onClick={() => handleViewNotification(notification)}
                     className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
                   >
                     View

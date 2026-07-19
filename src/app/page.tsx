@@ -16,7 +16,7 @@ const steps = [
   {
     number: "2",
     title: "Find same interests",
-    description: "Find people whose activities are similar."  ,
+    description: "Find people whose activities are similar.",
   },
   {
     number: "3",
@@ -61,16 +61,18 @@ export default function Home() {
 
         <p className="mx-auto mt-8 max-w-3xl text-xl leading-relaxed text-gray-600">
           Connect with NUS students who share your goals, schedules, and
-          interests. Find students who share the same goals and interests. Make campus life more vibrant and meaningful!
+          interests. Find students who share the same goals and interests. Make
+          campus life more vibrant and meaningful!
         </p>
 
         <div className="mt-10">
-          <Link href="/login"
-          className="rounded-full bg-red-800 px-10 py-4 text-lg font-bold text-white hover:bg-red-900">
+          <Link
+            href="/login"
+            className="rounded-full bg-red-800 px-10 py-4 text-lg font-bold text-white hover:bg-red-900"
+          >
             Get Started
           </Link>
         </div>
-        
       </section>
 
       <section className="px-8 py-12">
@@ -109,17 +111,13 @@ export default function Home() {
                 key={step.title}
                 className="rounded-2xl bg-white p-5 shadow-sm"
               >
-                <p className="text-xl font-bold text-red-800">
-                  {step.number}
-                </p>
+                <p className="text-xl font-bold text-red-800">{step.number}</p>
 
                 <h3 className="mt-3 text-lg font-bold text-red-800">
                   {step.title}
                 </h3>
 
-                <p className="mt-2 text-sm text-gray-600">
-                  {step.description}
-                </p>
+                <p className="mt-2 text-sm text-gray-600">{step.description}</p>
               </div>
             ))}
           </div>

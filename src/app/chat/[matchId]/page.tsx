@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -27,7 +27,7 @@ export default function ChatPage() {
   }
 
   //checks if the user has access to the chat; fixing the bug that users can access /chat/anything
-  async function checkChatAccess() {
+  const checkChatAccess = useCallback(async () => {
     if (!Number.isInteger(matchId) || matchId <= 0) {
       setAccessError("Invalid chat link");
       return false;
@@ -56,14 +56,16 @@ export default function ChatPage() {
     }
 
     if (!matchRows || matchRows.length === 0) {
-      setAccessError("This chat either does not exist or you do not have access to it");
+      setAccessError(
+        "This chat either does not exist or you do not have access to it"
+      );
       return false;
     }
 
     return true;
-  }
+  }, [matchId]);
 
-  async function loadMessages() {
+  const loadMessages = useCallback(async () => {
     const getUser = await supabase.auth.getUser();
     const user = getUser.data.user;
     const userError = getUser.error;
@@ -91,7 +93,7 @@ export default function ChatPage() {
     } else {
       setMessages([]);
     }
-  }
+  }, [matchId]);
 
   async function sendMessage() {
     const trimmedMessage = newMessage.trim();
@@ -156,7 +158,7 @@ export default function ChatPage() {
       const channelName = "match-messages-for-" + matchId + "-" + Date.now();
       channel = supabase.channel(channelName);
 
-      //real-time update for newly sent messages 
+      //real-time update for newly sent messages
       channel.on(
         "postgres_changes",
         {
@@ -188,7 +190,7 @@ export default function ChatPage() {
         supabase.removeChannel(channel);
       }
     };
-  }, [matchId]);
+  }, [checkChatAccess, loadMessages, matchId]);
 
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
@@ -221,15 +223,18 @@ export default function ChatPage() {
               const isCurrentUser = message.sender_id === currentUserId;
 
               return (
-                <div key={message.id} className = {
-                  /*
+                <div
+                  key={message.id}
+                  className={
+                    /*
                   //remarks: đang muốn là box tin nhắn của user hiện tại sẽ hiện bên phải, còn của người kia thì là bên trái. hiện tại anh chưa làm được nên để đấy
                   //also một bug nữa là nếu tin nhắn quá dài thì chưa xuống dòng được mà bị mất, hiện tại anh để đây fix sau.
                   */
-                  isCurrentUser
-                    ? "max-w-md rounded-lg border bg-red-800 p-3 text-white"
-                    : "max-w-md rounded-lg border bg-orange-50 p-3 text-gray-900"
-                }>
+                    isCurrentUser
+                      ? "max-w-md rounded-lg border bg-red-800 p-3 text-white"
+                      : "max-w-md rounded-lg border bg-orange-50 p-3 text-gray-900"
+                  }
+                >
                   <p>{message.content}</p>
 
                   <p className="mt-1 text-xs opacity-70">

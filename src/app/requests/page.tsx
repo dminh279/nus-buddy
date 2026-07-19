@@ -52,17 +52,16 @@ export default function RequestedCardsPage() {
 
     //first we get the card ids of the user's requested cards from the "card_requests" table
     //then we get the full data for each of these card id from the"cards" table
-    const { data: requestedRows, error: requestedError } = await supabase 
-    .from("card_requests")
-    .select("id, card_id, sender_id, receiver_id, status")
-    .eq("sender_id", user.id);
+    const { data: requestedRows, error: requestedError } = await supabase
+      .from("card_requests")
+      .select("id, card_id, sender_id, receiver_id, status")
+      .eq("sender_id", user.id);
 
     if (requestedError) {
       alert(requestedError.message);
       return;
     }
 
-    
     //mapping requestedRows to get an array of ids; if it's empty we set requestedCards to empty.
     let cardIds: string[] = [];
     if (requestedRows) {
@@ -75,16 +74,16 @@ export default function RequestedCardsPage() {
     }
 
     const { data: cards, error: cardsError } = await supabase
-    .from("cards")
-    .select("id, title, category, description, preferred_time, location")
-    .in("id", cardIds);
+      .from("cards")
+      .select("id, title, category, description, preferred_time, location")
+      .in("id", cardIds);
 
     if (cardsError) {
       alert(cardsError.message);
       return;
     }
-    
-    let combinedItems: RequestWithCard[] = [];
+
+    const combinedItems: RequestWithCard[] = [];
 
     if (requestedRows && cards) {
       for (let i = 0; i < requestedRows.length; i++) {
@@ -104,7 +103,7 @@ export default function RequestedCardsPage() {
   }
 
   useEffect(() => {
-      loadRequestedCards();
+    loadRequestedCards();
   }, []);
 
   //to handle unrequest card
@@ -122,14 +121,14 @@ export default function RequestedCardsPage() {
       alert("You can only unrequest pending requests.");
       return;
     }
-  
+
     const { data: deletedRows, error } = await supabase
-    .from("card_requests")
-    .delete()
-    .eq("id", request.id)
-    .eq("sender_id", user.id)
-    .eq("status", "pending")
-    .select();
+      .from("card_requests")
+      .delete()
+      .eq("id", request.id)
+      .eq("sender_id", user.id)
+      .eq("status", "pending")
+      .select();
 
     if (error) {
       alert(error.message);
@@ -141,21 +140,30 @@ export default function RequestedCardsPage() {
       return;
     }
 
-    setRequestedItems(requestedItems.filter((item) => item.card.id !== request.card_id));
+    setRequestedItems(
+      requestedItems.filter((item) => item.card.id !== request.card_id)
+    );
   }
 
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
-      <h1 className="text-5xl font-bold mb-5 mt-5 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Requested Cards</h1>
+      <h1 className="text-5xl font-bold mb-5 mt-5 text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+        Requested Cards
+      </h1>
 
       {requestedItems.length === 0 && (
-        <p className="mb-6 text-2xl font-bold">You have not requested any cards yet!</p>
+        <p className="mb-6 text-2xl font-bold">
+          You have not requested any cards yet!
+        </p>
       )}
 
       <section className="space-y-4">
-        {requestedItems.map((item) => ( //mapping cards to display, each card with its details
+        {requestedItems.map((item) => (
+          //mapping cards to display, each card with its details
           <div key={item.request.id} className="border rounded-s bg-white p-4">
-            <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">{item.card.title}</h2>
+            <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">
+              {item.card.title}
+            </h2>
             <div className="mt-2">
               <p>Category: {item.card.category} </p>
               <p>Description: {item.card.description} </p>
@@ -169,7 +177,7 @@ export default function RequestedCardsPage() {
                 onClick={() => handleUnrequestCard(item.request)}
                 className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
               >
-                Unrequest Card 
+                Unrequest Card
               </button>
             )}
 
@@ -184,22 +192,21 @@ export default function RequestedCardsPage() {
                 Your request has been accepted.
               </p>
             )}
-
           </div>
         ))}
       </section>
-      
+
       <div className="flex gap-4">
         <Link //return to dashboard button
-        href="/dashboard"
-        className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
+          href="/dashboard"
+          className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
         >
           Return to dashboard
         </Link>
 
         <Link //return to browse cards button
-        href="/cards"
-        className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
+          href="/cards"
+          className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
         >
           Browse Cards
         </Link>

@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
-const nusMajors = [ //all majors offered at NUS for the select options
+const nusMajors = [
+  //all majors offered at NUS for the select options
   "Accountancy",
   "Anthropology",
   "Applied Business Analytics",
@@ -75,7 +76,7 @@ const nusMajors = [ //all majors offered at NUS for the select options
   "Statistics",
   "Theatre and Performance Studies",
   "Undeclared / Exploring",
-  "Other"
+  "Other",
 ];
 
 export default function ProfilePage() {
@@ -88,7 +89,7 @@ export default function ProfilePage() {
   const [gender, setGender] = useState("");
 
   const router = useRouter();
-  
+
   async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -129,9 +130,13 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen bg-orange-50 p-50 text-gray-900 flex justify-center pt-32">
-
-      <form onSubmit={handleSaveProfile} className="space-y-5 rounded-3xl bg-white p-7 shadow-sm">
-        <h1 className="text-center text-4xl font-bold mb-6 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Set up your profile</h1>
+      <form
+        onSubmit={handleSaveProfile}
+        className="space-y-5 rounded-3xl bg-white p-7 shadow-sm"
+      >
+        <h1 className="text-center text-4xl font-bold mb-6 text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+          Set up your profile
+        </h1>
         <div>
           <input
             type="text"
@@ -147,8 +152,8 @@ export default function ProfilePage() {
           onChange={(event) => setMajor(event.target.value)} //mapping each major in the array to an option in the selection
           required
           className="block w-full rounded-2xl border border-black bg-white px-4 py-3 text-gray-900 outline-none focus:border-red-800"
-        > 
-          <option value="">What's your major?</option>
+        >
+          <option value="">What&apos;s your major?</option>
           {nusMajors.map((major) => (
             <option key={major} value={major}>
               {major}
@@ -162,8 +167,8 @@ export default function ProfilePage() {
           required
           className="block w-full rounded-2xl border border-black bg-white px-4 py-3 text-gray-900 outline-none focus:border-red-800"
         >
-          <option value="">What's your gender?</option>
-          <option value ="Male">Male</option>
+          <option value="">What&apos;s your gender?</option>
+          <option value="Male">Male</option>
           <option value="Female">Female</option>
           <option value="Prefer not to say">Prefer not to say</option>
           <option value="Other">Other</option>
@@ -210,7 +215,12 @@ export default function ProfilePage() {
           onChange={(event) => setBio(event.target.value)}
         />
 
-        <button type="submit" className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">Save Profile</button>
+        <button
+          type="submit"
+          className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900"
+        >
+          Save Profile
+        </button>
       </form>
     </main>
   );

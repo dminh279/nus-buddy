@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
-const categoryOptions = [ //all catagories offered for the select options
+const categoryOptions = [
+  //all catagories offered for the select options
   "Study",
   "Project",
   "Gym",
@@ -30,7 +31,7 @@ export default function CreateCardPage() {
   const [location, setLocation] = useState("");
 
   const router = useRouter();
-  
+
   async function handleSaveCard(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -50,9 +51,8 @@ export default function CreateCardPage() {
       return;
     }
 
-
-
-    const result = await supabase.from("cards").insert({ //inserting card data into Supabase's cards table.
+    const result = await supabase.from("cards").insert({
+      //inserting card data into Supabase's cards table.
       user_id: user.id,
       title: title,
       category: category,
@@ -74,8 +74,13 @@ export default function CreateCardPage() {
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900 flex justify-center pt-32">
       <div className="w-full max-w-md">
-        <form onSubmit={handleSaveCard} className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
-          <h1 className="text-center text-4xl font-bold mb-6 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Create your card</h1>
+        <form
+          onSubmit={handleSaveCard}
+          className="space-y-4 rounded-3xl bg-white p-6 shadow-sm"
+        >
+          <h1 className="text-center text-4xl font-bold mb-6 text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+            Create your card
+          </h1>
 
           <div>
             <input
@@ -92,7 +97,7 @@ export default function CreateCardPage() {
             value={category}
             onChange={(event) => setCategory(event.target.value)} //mapping each category in the array to an option in the selection
             required
-          > 
+          >
             <option value="">Category</option>
             {categoryOptions.map((category) => (
               <option key={category} value={category}>
@@ -109,13 +114,15 @@ export default function CreateCardPage() {
           />
 
           <div>
-            <label className="block mb-1 font-semibold text-gray-700">Preferred time</label>
+            <label className="block mb-1 font-semibold text-gray-700">
+              Preferred time
+            </label>
             <input
-            type="datetime-local"
-            value={preferredTime}
-            onChange={(event) => setPreferredTime(event.target.value)}
-            required
-            className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
+              type="datetime-local"
+              value={preferredTime}
+              onChange={(event) => setPreferredTime(event.target.value)}
+              required
+              className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
             />
           </div>
 
@@ -128,7 +135,10 @@ export default function CreateCardPage() {
               className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
             />
           </div>
-          <button type="submit" className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">
+          <button
+            type="submit"
+            className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900"
+          >
             Save Card
           </button>
         </form>

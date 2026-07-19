@@ -72,11 +72,12 @@ export default function MatchesPage() {
     const requestIds = matchRows.map((match) => match.request_id);
 
     //only keep requests whose status is accepted
-    const { data: acceptedRequests, error: acceptedRequestsError } = await supabase
-      .from("card_requests")
-      .select("id, status")
-      .in("id", requestIds)
-      .eq("status", "accepted");
+    const { data: acceptedRequests, error: acceptedRequestsError } =
+      await supabase
+        .from("card_requests")
+        .select("id, status")
+        .in("id", requestIds)
+        .eq("status", "accepted");
 
     if (acceptedRequestsError) {
       alert(acceptedRequestsError.message);
@@ -112,7 +113,7 @@ export default function MatchesPage() {
       return;
     }
 
-    let combinedItems: MatchWithCard[] = [];
+    const combinedItems: MatchWithCard[] = [];
 
     if (cards) {
       for (let i = 0; i < acceptedMatchRows.length; i++) {
@@ -148,15 +149,21 @@ export default function MatchesPage() {
       )}
 
       <section className="space-y-4">
-        {matchItems.map((item) => ( //mapping cards to display, each card with its details
+        {matchItems.map((item) => (
+          //mapping cards to display, each card with its details
           <div key={item.match.id} className="border rounded-s bg-white p-4">
-            <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">{item.card.title}</h2>
+            <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">
+              {item.card.title}
+            </h2>
             <div className="mt-2">
               <p>Category: {item.card.category} </p>
               <p>Description: {item.card.description} </p>
               <p>Preferred time: {formatTime(item.card.preferred_time)} </p>
               <p>Location: {item.card.location} </p>
-              <p className="text-sm text-gray-600">Matched at: {new Date(item.match.created_at).toLocaleString("en-SG")} </p>
+              <p className="text-sm text-gray-600">
+                Matched at:{" "}
+                {new Date(item.match.created_at).toLocaleString("en-SG")}{" "}
+              </p>
             </div>
 
             <Link
@@ -171,8 +178,8 @@ export default function MatchesPage() {
 
       <div className="flex gap-4">
         <Link //return to dashboard button
-        href="/dashboard"
-        className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
+          href="/dashboard"
+          className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
         >
           Return to dashboard
         </Link>

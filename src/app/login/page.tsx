@@ -28,7 +28,9 @@ export default function LoginPage() {
     });
 
     if (error) {
-      alert("Your login attempt was unsuccessful. Please check your email and password and try again.");
+      alert(
+        "Your login attempt was unsuccessful. Please check your email and password and try again."
+      );
       return;
     }
 
@@ -56,45 +58,48 @@ export default function LoginPage() {
     }
   }
 
-return (
-  <main className="min-h-screen bg-orange-50 p-8 text-gray-900 flex justify-center pt-32">
-    <div className="w-full max-w-md">
-      <form
-        onSubmit={handleLogin}
-        className="space-y-4 rounded-3xl bg-white p-6 shadow-sm"
-      >
-        <h1 className="text-center text-4xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
-          Log in to your account
-        </h1>
-        <div>
-          <input
-            type="email"
-            placeholder="Your NUS email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
-          />
-        </div>
-        <div>
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
-          />
-        </div>
-        <button className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">
-          Submit
-        </button>
-        <p className="text-center text-sm font-semibold text-gray-500">
-          Not a user yet?{" "}
-          <Link className="font-bold text-red-800 hover:underline" href="/register">
-            Create an account
-          </Link>
-        </p>
-      </form>
-    </div>
-  </main>
+  return (
+    <main className="min-h-screen bg-orange-50 p-8 text-gray-900 flex justify-center pt-32">
+      <div className="w-full max-w-md">
+        <form
+          onSubmit={handleLogin}
+          className="space-y-4 rounded-3xl bg-white p-6 shadow-sm"
+        >
+          <h1 className="text-center text-4xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+            Log in to your account
+          </h1>
+          <div>
+            <input
+              type="email"
+              placeholder="Your NUS email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
+            />
+          </div>
+          <div>
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
+            />
+          </div>
+          <button className="w-full rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">
+            Submit
+          </button>
+          <p className="text-center text-sm font-semibold text-gray-500">
+            Not a user yet?{" "}
+            <Link
+              className="font-bold text-red-800 hover:underline"
+              href="/register"
+            >
+              Create an account
+            </Link>
+          </p>
+        </form>
+      </div>
+    </main>
   );
 }
