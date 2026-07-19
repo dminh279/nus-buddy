@@ -40,7 +40,16 @@ export default function DashboardPage() {
         className="mt-8 rounded-full bg-white px-6 py-3 font-bold text-red-800 shadow-sm hover:shadow-md">
           Matches
         </Link>
-
+        <Link
+        href="/notifications"
+        className="mt-8 rounded-full bg-red-800 px-6 py-3 font-bold text-white hover:bg-red-900">
+          Notifications
+        </Link>
+        <Link
+        href="/profile"
+        className="mt-8 rounded-full bg-white px-6 py-3 font-bold text-red-800 shadow-sm hover:shadow-md">
+          Profile
+        </Link>
       </div>
     </main>
   );

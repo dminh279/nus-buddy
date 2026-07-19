@@ -28,7 +28,7 @@ export default function LoginPage() {
     });
 
     if (error) {
-      alert(error.message);
+      alert("Your login attempt was unsuccessful. Please check your email and password and try again.");
       return;
     }
 

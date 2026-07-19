@@ -173,103 +173,150 @@ export default function SavedCardsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
-      <input
-        type="text"
-        placeholder="Search for saved cards"
-        value={searchcard}
-        onChange={(event) => setSearchCard(event.target.value)}
-        className="mb-4 p-2 border rounded-2xl w-full max-w-md bg-white outline-none focus:border-red-800 hover:shadow-xl"
-      />
-      <h1 className="text-5xl font-bold mb-5 mt-5 text-red-800 [font-family:var(--font-baloo-bhai-2)]">Saved Cards</h1>
-      <button className="mb-8 mr-6 px-6 py-3 bg-red-800 text-white text-base font-bold rounded"
-        onClick={() => {
-        const sortedCards = [...savedCards].sort((firstcard, secondcard) => new Date(firstcard.preferred_time).getTime() - new Date(secondcard.preferred_time).getTime());
+  <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
+    <input
+      type="text"
+      placeholder="Search for saved cards"
+      value={searchcard}
+      onChange={(event) => setSearchCard(event.target.value)}
+      className="mb-4 w-full max-w-md rounded-2xl border bg-white p-3 text-base outline-none hover:shadow-xl focus:border-red-800"
+    />
+
+    <h1 className="mb-5 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+      Saved Cards
+    </h1>
+
+    <button
+      type="button"
+      className="mb-8 mr-6 rounded-lg bg-red-800 px-6 py-3 text-base font-bold text-white hover:bg-red-900"
+      onClick={() => {
+        const sortedCards = [...savedCards].sort(
+          (firstCard, secondCard) =>
+            new Date(firstCard.preferred_time).getTime() -
+            new Date(secondCard.preferred_time).getTime()
+        );
+
         setSavedCards(sortedCards);
-        }}>
-        Upcoming
-      </button>
+      }}
+    >
+      Upcoming
+    </button>
 
-      <select
-        className="mb-8 bg-white text-black mr-4 border rounded"
-        value={categoryFilter}
-        onChange={(event) => setCategoryFilter(event.target.value)}
-      >
-        <option value="">All Categories</option>
-          {categoryOptions.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-        ))}
-      </select>
+    <select
+      className="mb-8 mr-4 rounded border bg-white px-3 py-2 text-base text-black"
+      value={categoryFilter}
+      onChange={(event) => setCategoryFilter(event.target.value)}
+    >
+      <option value="">All Categories</option>
 
+      {categoryOptions.map((category) => (
+        <option key={category} value={category}>
+          {category}
+        </option>
+      ))}
+    </select>
 
-      <select
-        className="mb-8 bg-white text-black border rounded"
-        value={timeFilter}
-        onChange={(event) => setTimeFilter(event.target.value)}
-      >
-        <option value="">All Times</option>
-        <option value="today">Today</option>
-        <option value="tomorrow">Tomorrow</option>
-        <option value="this_week">This Week</option>
-        <option value="this_month">This Month</option>
-        <option value="custom">Custom</option>
-      </select>
-      {timeFilter === "custom" && (
-        <input
-          type="date"
-          value={customTimeFilter}
-          onChange={(event) => setCustomTimeFilter(event.target.value)}
-          className="mb-8 ml-4 p-2 border rounded"
-        />
-      )}
+    <select
+      className="mb-8 rounded border bg-white px-3 py-2 text-base text-black"
+      value={timeFilter}
+      onChange={(event) => setTimeFilter(event.target.value)}
+    >
+      <option value="">All Times</option>
+      <option value="today">Today</option>
+      <option value="tomorrow">Tomorrow</option>
+      <option value="this_week">This Week</option>
+      <option value="this_month">This Month</option>
+      <option value="custom">Custom</option>
+    </select>
 
-      {savedCards.length === 0 && (
-        <p className="mb-6 text-2xl font-bold">You have not saved any cards yet!</p>
-      )}
+    {timeFilter === "custom" && (
+      <input
+        type="date"
+        value={customTimeFilter}
+        onChange={(event) => setCustomTimeFilter(event.target.value)}
+        className="mb-8 ml-4 rounded border bg-white p-2 text-base"
+      />
+    )}
 
-      {savedCards.length > 0 && filteredSavedCards.length === 0 && (
-        <p className="mb-6 text-2xl font-bold">No saved card found</p>
-      )}
+    {savedCards.length === 0 && (
+      <p className="mb-6 text-2xl font-bold">
+        You have not saved any cards yet!
+      </p>
+    )}
 
-      <section className="space-y-4">
-        {filteredSavedCards.map((card) => ( //mapping cards to display, each card with its details
-          <div key={card.id} className="border rounded-s bg-white p-4">
-            <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">{card.title}</h2>
-            <div className="mt-2">
-              <p>Category: {card.category} </p>
-              <p>Description: {card.description} </p>
-              <p>Preferred time: {formatTime(card.preferred_time)} </p>
-              <p>Location: {card.location} </p>
-            </div>
+    {savedCards.length > 0 && filteredSavedCards.length === 0 && (
+      <p className="mb-6 text-2xl font-bold">
+        No saved cards found
+      </p>
+    )}
 
+    <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {filteredSavedCards.map((card) => (
+        <div
+          key={card.id}
+          className="flex min-h-[340px] flex-col rounded-2xl border border-gray-300 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="line-clamp-2 text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
+              {card.title}
+            </h2>
+
+            <span className="shrink-0 rounded-full bg-red-50 px-4 py-1.5 text-base font-semibold text-red-800">
+              {card.category}
+            </span>
+          </div>
+
+          <div className="mt-5 space-y-4 text-lg leading-8 text-gray-700">
+            <p className="line-clamp-3">
+              <span className="font-bold text-gray-900">
+                Description:
+              </span>{" "}
+              {card.description || "No description"}
+            </p>
+
+            <p>
+              <span className="font-bold text-gray-900">
+                Preferred time:
+              </span>{" "}
+              {formatTime(card.preferred_time)}
+            </p>
+
+            <p className="line-clamp-1">
+              <span className="font-bold text-gray-900">
+                Location:
+              </span>{" "}
+              {card.location || "Not specified"}
+            </p>
+          </div>
+
+          <div className="mt-auto border-t border-gray-200 pt-5">
             <button
               type="button"
               onClick={() => handleUnsaveCard(card.id)}
-              className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white"
+              className="w-full rounded-lg bg-red-800 px-4 py-3 text-base font-semibold text-white hover:bg-red-900"
             >
-              Unsave Card 
+              Unsave Card
             </button>
           </div>
-        ))}
-      </section>
-      
-      <div className="flex gap-4">
-        <Link //return to dashboard button
-        href="/dashboard"
-        className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
-        >
-          Return to dashboard
-        </Link>
+        </div>
+      ))}
+    </section>
 
-        <Link //return to browse cards button
+    <div className="flex flex-wrap gap-4">
+      <Link
+        href="/dashboard"
+        className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+      >
+        Return to dashboard
+      </Link>
+
+      <Link
         href="/cards"
-        className="mt-4 rounded-lg bg-red-800 px-6 py-3 text-white inline-block"
-        >
-          Browse Cards
-        </Link>
-      </div>
-    </main>
+        className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+      >
+        Browse Cards
+      </Link>
+    </div>
+  </main>
   );
 }
