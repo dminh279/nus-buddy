@@ -19,6 +19,8 @@ export default function ChatPage() {
   const [currentUserId, setCurrentUserId] = useState("");
   const [accessError, setAccessError] = useState("");
 
+  const [isLoading, setIsLoading] = useState(true);
+
   const params = useParams();
   let matchId = 0;
 
@@ -131,58 +133,67 @@ export default function ChatPage() {
     let channel: ReturnType<typeof supabase.channel> | null = null;
 
     async function setupChat() {
+      //setIsLoading(true);
+
       setAccessError("");
 
-      const hasAccess = await checkChatAccess();
+      try {
+        const hasAccess = await checkChatAccess();
 
-      //stops if user has left the page while access checking is still running.
-      if (isCancelled) {
-        return;
-      }
-
-      if (!hasAccess) {
-        return;
-      }
-
-      await loadMessages();
-
-      //stops if user has left the page while messages are still loading.
-      if (isCancelled) {
-        return;
-      }
-      /*
-      // creates a unique real-time channel for this specific chat 
-      // remarks: date.now() is used to make sure that the channel name is unique
-      // every time the user leaves chat page and comes back again, a new channel is created and the old one is removed.
-      */
-      const channelName = "match-messages-for-" + matchId + "-" + Date.now();
-      channel = supabase.channel(channelName);
-
-      //real-time update for newly sent messages
-      channel.on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "messages",
-          filter: "match_id=eq." + matchId,
-        },
-        (payload) => {
-          const insertedMessage = payload.new as Message;
-
-          setMessages((currentMessages) => [
-            ...currentMessages,
-            insertedMessage,
-          ]);
+        //stops if user has left the page while access checking is still running.
+        if (isCancelled) {
+          return;
         }
-      );
 
-      channel.subscribe();
+        if (!hasAccess) {
+          return;
+        }
+
+        await loadMessages();
+
+        //stops if user has left the page while messages are still loading.
+        if (isCancelled) {
+          return;
+        }
+        /*
+        // creates a unique real-time channel for this specific chat 
+        // remarks: date.now() is used to make sure that the channel name is unique
+        // every time the user leaves chat page and comes back again, a new channel is created and the old one is removed.
+        */
+        const channelName = "match-messages-for-" + matchId + "-" + Date.now();
+        channel = supabase.channel(channelName);
+
+        //real-time update for newly sent messages
+        channel.on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "messages",
+            filter: "match_id=eq." + matchId,
+          },
+          (payload) => {
+            const insertedMessage = payload.new as Message;
+
+            setMessages((currentMessages) => [
+              ...currentMessages,
+              insertedMessage,
+            ]);
+          }
+        );
+
+        channel.subscribe();
+      } finally {
+        //remarks: slightly different from other loading states to make sure all messages are loaded before setting isLoading to false.
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
     }
 
     setupChat();
 
-    //removes the realtime channele when leaving the chat page.
+    //removes the realtime channel when leaving the chat page.
     return () => {
       isCancelled = true;
 
@@ -198,7 +209,14 @@ export default function ChatPage() {
         Chat
       </h1>
 
-      {accessError !== "" && (
+      {/*loading state*/}
+      {isLoading && (
+        <p className="flex gap-4 flex-col text-5xl [font-family:var(--font-baloo-bhai-2)] text-gray-700">
+          Loading chat...
+        </p>
+      )}
+
+      {!isLoading && accessError !== "" && (
         <div className="rounded border bg-white p-4">
           <p className="text-xl font-bold text-red-800">{accessError}</p>
           <Link
@@ -210,7 +228,7 @@ export default function ChatPage() {
         </div>
       )}
 
-      {accessError === "" && (
+      {!isLoading && accessError === "" && (
         <>
           <section className="mb-6 min-h-[400px] space-y-3 rounded border bg-white p-4">
             {messages.length === 0 && (
@@ -231,8 +249,8 @@ export default function ChatPage() {
                   //also một bug nữa là nếu tin nhắn quá dài thì chưa xuống dòng được mà bị mất, hiện tại anh để đây fix sau.
                   */
                     isCurrentUser
-                      ? "max-w-md rounded-lg border bg-red-800 p-3 text-white"
-                      : "max-w-md rounded-lg border bg-orange-50 p-3 text-gray-900"
+                      ? "ml-auto max-w-md rounded-lg border bg-red-800 p-3 text-white"
+                      : "mr-auto max-w-md rounded-lg border bg-orange-50 p-3 text-gray-900"
                   }
                 >
                   <p>{message.content}</p>

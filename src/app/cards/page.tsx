@@ -3,35 +3,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
+import { categoryOptions } from "@/consts/cardCategories";
+import type { CardWithOwnerId } from "@/types/card";
 
-type Card = {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  preferred_time: string;
-  location: string;
-  user_id: string;
-};
-
-const categoryOptions = [
-  //all catagories offered for the select options
-  "Study",
-  "Project",
-  "Gym",
-  "Sports",
-  "Food",
-  "Event",
-  "Hangout",
-  "Language Exchange",
-  "Career/Networking",
-  "Gaming",
-  "Music/Arts",
-  "Volunteering",
-  "Travel/Explore Singapore",
-  "New Friends",
-  "Others",
-];
 
 function formatTime(time: string) {
   return new Date(time).toLocaleString("en-SG", {
@@ -45,7 +19,7 @@ function formatTime(time: string) {
 }
 
 export default function CardsPage() {
-  const [cards, setCards] = useState<Card[]>([]);
+  const [cards, setCards] = useState<CardWithOwnerId[]>([]);
   const [searchcard, setSearchCard] = useState("");
   const [timeFilter, setTimeFilter] = useState("");
   const [customTimeFilter, setCustomTimeFilter] = useState("");
@@ -53,6 +27,8 @@ export default function CardsPage() {
   const [savedCardIds, setSavedCardIds] = useState<string[]>([]);
   const [requestCardIds, setRequestCardIds] = useState<string[]>([]);
   const [matchedCardIds, setMatchedCardIds] = useState<string[]>([]);
+
+  const [isLoading, setIsLoading] = useState(true);
 
   function matchesTimeFilter(cardTime: string, filter: string) {
     const now = new Date();
@@ -169,7 +145,7 @@ export default function CardsPage() {
     setMatchedCardIds((matchRows ?? []).map((match) => match.card_id));
   }
 
-  async function handleRequestCard(card: Card) {
+  async function handleRequestCard(card: CardWithOwnerId) {
     //to handle the interest card button
     const getUser = await supabase.auth.getUser();
     const user = getUser.data.user;
@@ -278,10 +254,22 @@ export default function CardsPage() {
   }
 
   useEffect(() => {
-    loadCards();
-    loadSavedCardIds();
-    loadRequestCardIds();
-    loadMatchedCardIds();
+    async function loadPage() {
+      setIsLoading(true);
+
+      try {
+        await Promise.all([
+          loadCards(),
+          loadSavedCardIds(),
+          loadRequestCardIds(),
+          loadMatchedCardIds(),
+        ]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadPage();
   }, []);
 
   return (
@@ -350,10 +338,24 @@ export default function CardsPage() {
         />
       )}
 
-      {cards.length > 0 && filteredCards.length === 0 && (
-        <p className="mb-6 text-2xl font-bold">No cards found</p>
-      )}
+      {/*loading state*/}
+      {isLoading ? (
+        <p className="flex gap-4 flex-col text-5xl [font-family:var(--font-baloo-bhai-2)] text-gray-700">
+          Loading cards...
+        </p>
+      ) : (
+        <>
+          {cards.length === 0 && (
+            <p className="mb-6 text-2xl font-bold">
+              No upcoming cards available for now
+            </p>
+          )}
 
+          {cards.length > 0 && filteredCards.length === 0 && (
+            <p className="mb-6 text-2xl font-bold">No cards found</p>
+          )}
+        </>
+      )}
       <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {filteredCards.map((card) => (
           <div

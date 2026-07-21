@@ -20,29 +20,36 @@ export default function NotificationsPage() {
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
+  const [isLoading, setIsLoading] = useState(true);
+
   async function loadNotifications() {
-    const getUser = await supabase.auth.getUser();
-    const user = getUser.data.user;
-    const userError = getUser.error;
+    try {
+      const getUser = await supabase.auth.getUser();
+      const user = getUser.data.user;
+      const userError = getUser.error;
 
-    if (userError || user == null) {
-      alert("You must be logged in to view notifications.");
-      return;
+      if (userError || user == null) {
+        alert("You must be logged in to view notifications.");
+        return;
+      }
+
+      const { data: notificationRows, error: notificationError } =
+        await supabase
+          .from("notifications")
+          .select("*")
+          .eq("recipient_id", user.id)
+          .eq("is_read", false)
+          .order("created_at", { ascending: false });
+
+      if (notificationError) {
+        alert(notificationError.message);
+        return;
+      }
+
+      setNotifications((notificationRows ?? []) as Notification[]);
+    } finally {
+      setIsLoading(false);
     }
-
-    const { data: notificationRows, error: notificationError } = await supabase
-      .from("notifications")
-      .select("*")
-      .eq("recipient_id", user.id)
-      .eq("is_read", false)
-      .order("created_at", { ascending: false });
-
-    if (notificationError) {
-      alert(notificationError.message);
-      return;
-    }
-
-    setNotifications((notificationRows ?? []) as Notification[]);
   }
 
   async function handleViewNotification(notification: Notification) {
@@ -77,45 +84,59 @@ export default function NotificationsPage() {
         Notifications
       </h1>
 
-      {notifications.length === 0 && (
-        <p className="mb-6 text-2xl font-bold">No notifications found</p>
-      )}
+      {/*loading state*/}
+      {isLoading ? (
+        <p className="flex gap-4 flex-col text-5xl [font-family:var(--font-baloo-bhai-2)] text-gray-700">
+          Loading notifications...
+        </p>
+      ) : (
+        <>
+          {notifications.length === 0 && (
+            <p className="mb-6 text-2xl font-bold">No notifications found</p>
+          )}
 
-      <section className="space-y-4">
-        {notifications.map((notification) => (
-          <div key={notification.id} className="rounded-s border bg-white p-4">
-            <div className="flex items-start justify-between gap-6">
-              <div>
-                <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">
-                  {notification.title}
-                </h2>
+          <section className="space-y-4">
+            {notifications.map((notification) => (
+              <div
+                key={notification.id}
+                className="rounded-s border bg-white p-4"
+              >
+                <div className="flex items-start justify-between gap-6">
+                  <div>
+                    <h2 className="text-2xl font-bold [font-family:var(--font-baloo-bhai-2)]">
+                      {notification.title}
+                    </h2>
 
-                <div className="mt-2">
-                  <p>{notification.message}</p>
+                    <div className="mt-2">
+                      <p>{notification.message}</p>
 
-                  <p className="mt-1 text-sm text-gray-500">
-                    {new Date(notification.created_at).toLocaleString("en-SG")}
-                  </p>
+                      <p className="mt-1 text-sm text-gray-500">
+                        {new Date(notification.created_at).toLocaleString(
+                          "en-SG"
+                        )}
+                      </p>
+                    </div>
+
+                    {notification.link && (
+                      <button
+                        type="button"
+                        onClick={() => handleViewNotification(notification)}
+                        className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
+                      >
+                        View
+                      </button>
+                    )}
+                  </div>
+
+                  <span className="rounded-md bg-red-800 px-3 py-1 text-sm text-white">
+                    New
+                  </span>
                 </div>
-
-                {notification.link && (
-                  <button
-                    type="button"
-                    onClick={() => handleViewNotification(notification)}
-                    className="mt-4 rounded-md bg-red-800 px-4 py-2 text-white hover:bg-red-900"
-                  >
-                    View
-                  </button>
-                )}
               </div>
-
-              <span className="rounded-md bg-red-800 px-3 py-1 text-sm text-white">
-                New
-              </span>
-            </div>
-          </div>
-        ))}
-      </section>
+            ))}
+          </section>
+        </>
+      )}
 
       <div className="flex gap-4">
         <Link
