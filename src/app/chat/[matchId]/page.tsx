@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { formatTime } from "@/functions/formatTime";
+import type { PublicProfile } from "@/types/profile";
 
 type Message = {
   id: number;
@@ -17,6 +19,8 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [currentUserId, setCurrentUserId] = useState("");
+  const [otherUserProfile, setOtherUserProfile] =
+    useState<PublicProfile | null>(null);
   const [accessError, setAccessError] = useState("");
 
   const [isLoading, setIsLoading] = useState(true);
@@ -48,7 +52,7 @@ export default function ChatPage() {
 
     const { data: matchRows, error: matchError } = await supabase
       .from("matches")
-      .select("id")
+      .select("id, user_a_id, user_b_id")
       .eq("id", matchId)
       .or("user_a_id.eq." + user.id + ",user_b_id.eq." + user.id);
 
@@ -62,6 +66,31 @@ export default function ChatPage() {
         "This chat either does not exist or you do not have access to it"
       );
       return false;
+    }
+
+    const match = matchRows[0];
+    let otherUserId = match.user_a_id;
+
+    if (match.user_a_id === user.id) {
+      otherUserId = match.user_b_id;
+    }
+
+    const { data: profileData, error: profileError } = await supabase
+      .from("profiles")
+      .select(
+        "user_id, name, major, year_of_study, student_type, interests, bio"
+      )
+      .eq("user_id", otherUserId)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error(
+        "Unable to load matched user's profile:",
+        profileError.message
+      );
+      setOtherUserProfile(null);
+    } else {
+      setOtherUserProfile(profileData);
     }
 
     return true;
@@ -136,6 +165,7 @@ export default function ChatPage() {
       //setIsLoading(true);
 
       setAccessError("");
+      setOtherUserProfile(null);
 
       try {
         const hasAccess = await checkChatAccess();
@@ -230,6 +260,50 @@ export default function ChatPage() {
 
       {!isLoading && accessError === "" && (
         <>
+          <section className="mb-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-bold uppercase tracking-wide text-red-800">
+              You are currently chatting with
+            </p>
+
+            {otherUserProfile ? (
+              <div className="mt-2">
+                <h2 className="text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
+                  {otherUserProfile.name}
+                </h2>
+
+                <p className="mt-1 text-lg text-gray-700">
+                  {otherUserProfile.major || "Major not specified"}
+                  {otherUserProfile.year_of_study !== "" &&
+                    " · " + otherUserProfile.year_of_study}
+                </p>
+
+                {otherUserProfile.student_type !== "" && (
+                  <p className="text-gray-600">
+                    {otherUserProfile.student_type}
+                  </p>
+                )}
+
+                {otherUserProfile.interests && (
+                  <p className="mt-3 text-gray-700">
+                    <span className="font-semibold">Interests:</span>{" "}
+                    {otherUserProfile.interests}
+                  </p>
+                )}
+
+                {otherUserProfile.bio && (
+                  <p className="mt-2 text-gray-700">
+                    <span className="font-semibold">Bio:</span>{" "}
+                    {otherUserProfile.bio}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-2 text-gray-500">
+                Matched user's profile is unavailable.
+              </p>
+            )}
+          </section>
+
           <section className="mb-6 min-h-[400px] space-y-3 rounded border bg-white p-4">
             {messages.length === 0 && (
               <p className="text-gray-500">
@@ -256,7 +330,7 @@ export default function ChatPage() {
                   <p>{message.content}</p>
 
                   <p className="mt-1 text-xs opacity-70">
-                    {new Date(message.created_at).toLocaleString("en-SG")}
+                    {formatTime(message.created_at)}
                   </p>
                 </div>
               );

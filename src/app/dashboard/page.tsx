@@ -1,6 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+type Profile = {
+  name: string;
+  major: string;
+};
 
 const actions = [
   {
@@ -54,6 +61,58 @@ function BellIcon() {
 }
 
 export default function DashboardPage() {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  async function loadProfile() {
+    setIsLoading(true);
+
+    try {
+      const getUser = await supabase.auth.getUser();
+      const user = getUser.data.user;
+      const userError = getUser.error;
+
+      if (userError || user == null) {
+        alert("You must be logged in to view the dashboard.");
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("name, major")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      setProfile(data);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  let profileInitial = "N";
+  let profileName = "NUSBuddy User";
+  let profileMajor = "Major not provided";
+
+  if (profile) {
+    if (profile.name.trim() !== "") {
+      profileName = profile.name;
+      profileInitial = profile.name.trim().charAt(0).toUpperCase();
+    }
+
+    if (profile.major.trim() !== "") {
+      profileMajor = profile.major;
+    }
+  }
+
   return (
     <main className="min-h-screen w-full bg-[#fff8ef] text-[#241b1b]">
       {/* Header */}
@@ -79,7 +138,7 @@ export default function DashboardPage() {
               aria-label="View profile"
               className="flex h-14 w-14 items-center justify-center rounded-full bg-[#9f1239] text-xl font-extrabold text-white shadow-md transition hover:-translate-y-1 hover:bg-[#881337]"
             >
-              M
+              {isLoading ? "..." : profileInitial}
             </Link>
           </div>
         </div>
@@ -101,7 +160,7 @@ export default function DashboardPage() {
               <h2 className="mt-5 max-w-4xl text-5xl font-extrabold leading-[1.05] text-[#7f1026] md:text-6xl xl:text-7xl [font-family:var(--font-baloo-bhai-2)]">
                 What would you like to do today?
               </h2>
-              
+
               <div className="mt-10 flex flex-wrap gap-4">
                 <Link
                   href="/create_card"
@@ -133,11 +192,19 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="min-w-0">
-                  <p className="truncate text-3xl font-extrabold">
-                    monmon110119
-                  </p>
+                  {isLoading ? (
+                    <p className="text-lg text-red-100">Loading profile...</p>
+                  ) : (
+                    <>
+                      <p className="truncate text-3xl font-extrabold">
+                        {profileName}
+                      </p>
 
-                  <p className="mt-2 text-lg text-red-100">Ha Noi</p>
+                      <p className="mt-2 text-lg text-red-100">
+                        {profileMajor}
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -147,7 +214,6 @@ export default function DashboardPage() {
               className="group mt-12 flex items-center justify-between border-t border-white/25 pt-7 text-xl font-bold"
             >
               View Profile
-
               <span className="text-3xl transition-transform group-hover:translate-x-2">
                 →
               </span>

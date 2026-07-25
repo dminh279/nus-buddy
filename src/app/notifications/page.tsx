@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { formatTime } from "@/functions/formatTime";
 
 type Notification = {
   id: string;
@@ -111,9 +112,7 @@ export default function NotificationsPage() {
                       <p>{notification.message}</p>
 
                       <p className="mt-1 text-sm text-gray-500">
-                        {new Date(notification.created_at).toLocaleString(
-                          "en-SG"
-                        )}
+                        {formatTime(notification.created_at)}
                       </p>
                     </div>
 

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import type { Card } from "@/types/card";
+import { formatTime } from "@/functions/formatTime";
+import type { PublicProfile } from "@/types/profile";
 
 type Match = {
   id: number;
@@ -14,25 +16,14 @@ type Match = {
   request_id: number;
 };
 
-
-type MatchWithCard = {
+type MatchWithDetails = {
   match: Match;
   card: Card;
+  otherUser: PublicProfile | null;
 };
 
-function formatTime(time: string) {
-  return new Date(time).toLocaleString("en-SG", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
-
 export default function MatchesPage() {
-  const [matchItems, setMatchItems] = useState<MatchWithCard[]>([]);
+  const [matchItems, setMatchItems] = useState<MatchWithDetails[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -109,17 +100,59 @@ export default function MatchesPage() {
         return;
       }
 
-      const combinedItems: MatchWithCard[] = [];
+      //determine the other user for each match
+      const otherUserIds = acceptedMatchRows.map((match) => {
+        if (match.user_a_id === user.id) {
+          return match.user_b_id;
+        }
+
+        return match.user_a_id;
+      });
+
+      const uniqueOtherUserIds = Array.from(new Set(otherUserIds));
+
+      const { data: profiles, error: profilesError } = await supabase
+        .from("profiles")
+        .select(
+          "user_id, name, major, year_of_study, student_type, interests, bio"
+        )
+        .in("user_id", uniqueOtherUserIds);
+
+      if (profilesError) {
+        alert(profilesError.message);
+        return;
+      }
+
+      const combinedItems: MatchWithDetails[] = [];
 
       if (cards) {
         for (let i = 0; i < acceptedMatchRows.length; i++) {
           const match = acceptedMatchRows[i];
           const matchingCard = cards.find((card) => card.id === match.card_id);
 
+          let otherUserId = match.user_a_id;
+
+          if (match.user_a_id === user.id) {
+            otherUserId = match.user_b_id;
+          }
+
+          let matchingProfile: PublicProfile | null = null;
+
+          if (profiles) {
+            const foundProfile = profiles.find(
+              (profile) => profile.user_id === otherUserId
+            );
+
+            if (foundProfile) {
+              matchingProfile = foundProfile;
+            }
+          }
+
           if (matchingCard) {
             combinedItems.push({
               match: match,
               card: matchingCard,
+              otherUser: matchingProfile,
             });
           }
         }
@@ -172,6 +205,43 @@ export default function MatchesPage() {
               </span>
             </div>
 
+            <div className="mt-5 rounded-xl bg-orange-50 p-4">
+              <p className="text-sm font-bold uppercase tracking-wide text-red-800">
+                Matched with
+              </p>
+
+              {item.otherUser ? (
+                <div className="mt-2">
+                  <h3 className="text-2xl font-bold text-gray-900">
+                    {item.otherUser.name}
+                  </h3>
+
+                  <p className="mt-1 text-gray-700">
+                    {item.otherUser.major || "Major not specified"}
+                    {item.otherUser.year_of_study !== "" &&
+                      " · " + item.otherUser.year_of_study}
+                  </p>
+
+                  {item.otherUser.student_type !== "" && (
+                    <p className="text-gray-600">
+                      {item.otherUser.student_type}
+                    </p>
+                  )}
+
+                  {item.otherUser.interests && (
+                    <p className="mt-2 line-clamp-2 text-gray-700">
+                      <span className="font-semibold">Interests:</span>{" "}
+                      {item.otherUser.interests}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-2 text-gray-500">
+                  Profile information is unavailable.
+                </p>
+              )}
+            </div>
+
             <div className="mt-5 space-y-4 text-lg leading-8 text-gray-700">
               <p className="line-clamp-3">
                 <span className="font-bold text-gray-900">Description:</span>{" "}
@@ -190,14 +260,7 @@ export default function MatchesPage() {
 
               <p className="text-base text-gray-500">
                 <span className="font-semibold text-gray-700">Matched at:</span>{" "}
-                {new Date(item.match.created_at).toLocaleString("en-SG", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: false,
-                })}
+                {formatTime(item.match.created_at)}
               </p>
             </div>
 

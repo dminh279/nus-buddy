@@ -3,31 +3,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
-import type { Card } from "@/types/card";
-
-type CardRequest = {
-  id: string;
-  card_id: string;
-  sender_id: string;
-  receiver_id: string;
-  status: string;
-};
-
-type RequestWithCard = {
-  request: CardRequest;
-  card: Card;
-};
-
-function formatTime(time: string) {
-  return new Date(time).toLocaleString("en-SG", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
+import type { CardRequest, RequestWithCard } from "@/types/request";
+import { formatTime } from "@/functions/formatTime";
 
 export default function RequestedCardsPage() {
   const [requestedItems, setRequestedItems] = useState<RequestWithCard[]>([]);

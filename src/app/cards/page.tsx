@@ -5,18 +5,8 @@ import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { categoryOptions } from "@/consts/cardCategories";
 import type { CardWithOwnerId } from "@/types/card";
-
-
-function formatTime(time: string) {
-  return new Date(time).toLocaleString("en-SG", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
+import { formatTime } from "@/functions/formatTime";
+import { matchesCardSearch, matchesTimeFilter } from "@/functions/cardFilters";
 
 export default function CardsPage() {
   const [cards, setCards] = useState<CardWithOwnerId[]>([]);
@@ -30,52 +20,17 @@ export default function CardsPage() {
 
   const [isLoading, setIsLoading] = useState(true);
 
-  function matchesTimeFilter(cardTime: string, filter: string) {
-    const now = new Date();
-    const cardDate = new Date(cardTime);
-
-    if (filter === "today") {
-      return cardDate.toDateString() === now.toDateString();
-    } else if (filter === "tomorrow") {
-      const tomorrow = new Date(now);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      return cardDate.toDateString() === tomorrow.toDateString();
-    } else if (filter === "this_week") {
-      const weekStart = new Date(now);
-      weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-      const weekEnd = new Date(weekStart);
-      weekEnd.setDate(weekEnd.getDate() + 7);
-      return cardDate >= weekStart && cardDate < weekEnd;
-    } else if (filter === "this_month") {
-      return (
-        cardDate.getMonth() === now.getMonth() &&
-        cardDate.getFullYear() === now.getFullYear()
-      );
-    } else if (filter === "custom") {
-      if (customTimeFilter === "") {
-        return true;
-      }
-      const customDate = new Date(customTimeFilter);
-      return cardDate.toDateString() === customDate.toDateString();
-    }
-    return true;
-  }
-
   const searchTerm = searchcard.toLowerCase();
   const filteredCards = cards
-    .filter(
-      (card) =>
-        card.title.toLowerCase().includes(searchTerm) ||
-        card.category.toLowerCase().includes(searchTerm) ||
-        card.description.toLowerCase().includes(searchTerm) ||
-        card.location.toLowerCase().includes(searchTerm) ||
-        formatTime(card.preferred_time).toLowerCase().includes(searchTerm)
+    .filter((card) => matchesCardSearch(card, searchTerm))
+    .filter((card) =>
+      matchesTimeFilter(card.preferred_time, timeFilter, customTimeFilter)
     )
-    .filter((card) => matchesTimeFilter(card.preferred_time, timeFilter))
     .filter((card) => {
       if (categoryFilter === "") {
         return true;
       }
+
       return card.category === categoryFilter;
     })
     .filter((card) => !requestCardIds.includes(card.id))
