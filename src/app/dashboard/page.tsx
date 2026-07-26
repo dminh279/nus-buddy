@@ -65,7 +65,6 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   async function loadProfile() {
-    setIsLoading(true);
 
     try {
       const getUser = await supabase.auth.getUser();
@@ -188,7 +187,7 @@ export default function DashboardPage() {
 
               <div className="mt-9 flex items-center gap-6">
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-white text-4xl font-extrabold text-[#9f1239] shadow-lg">
-                  M
+                  {isLoading ? "..." : profileInitial}
                 </div>
 
                 <div className="min-w-0">

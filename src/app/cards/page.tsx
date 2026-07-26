@@ -5,8 +5,8 @@ import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { categoryOptions } from "@/consts/cardCategories";
 import type { CardWithOwnerId } from "@/types/card";
-import { formatTime } from "@/functions/formatTime";
 import { matchesCardSearch, matchesTimeFilter } from "@/functions/cardFilters";
+import { CardItem } from "@/components/cards/CardItem";
 
 export default function CardsPage() {
   const [cards, setCards] = useState<CardWithOwnerId[]>([]);
@@ -309,69 +309,44 @@ export default function CardsPage() {
           {cards.length > 0 && filteredCards.length === 0 && (
             <p className="mb-6 text-2xl font-bold">No cards found</p>
           )}
+
+          <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {filteredCards.map((card) => (
+              <CardItem key={card.id} card={card}>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSaveCard(card.id)}
+                    className={
+                      savedCardIds.includes(card.id)
+                        ? "flex-1 rounded-lg bg-red-800 px-4 py-3 text-base font-semibold text-white hover:bg-red-900"
+                        : "flex-1 rounded-lg border border-red-800 bg-white px-4 py-3 text-base font-semibold text-red-800 hover:bg-red-50"
+                    }
+                  >
+                    {savedCardIds.includes(card.id)
+                      ? "Unsave Card"
+                      : "Save Card"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRequestCard(card)}
+                    className={
+                      requestCardIds.includes(card.id)
+                        ? "flex-1 rounded-lg bg-red-800 px-4 py-3 text-base font-semibold text-white hover:bg-red-900"
+                        : "flex-1 rounded-lg border border-red-800 bg-white px-4 py-3 text-base font-semibold text-red-800 hover:bg-red-50"
+                    }
+                  >
+                    {requestCardIds.includes(card.id)
+                      ? "Interested"
+                      : "Interest"}
+                  </button>
+                </div>
+              </CardItem>
+            ))}
+          </section>
         </>
       )}
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {filteredCards.map((card) => (
-          <div
-            key={card.id}
-            className="flex min-h-[340px] flex-col rounded-2xl border border-gray-300 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <h2 className="line-clamp-2 text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
-                {card.title}
-              </h2>
-
-              <span className="shrink-0 rounded-full bg-red-50 px-4 py-1.5 text-base font-semibold text-red-800">
-                {card.category}
-              </span>
-            </div>
-
-            <div className="mt-5 space-y-4 text-lg leading-8 text-gray-700">
-              <p className="line-clamp-3">
-                <span className="font-bold text-gray-900">Description:</span>{" "}
-                {card.description || "No description"}
-              </p>
-
-              <p>
-                <span className="font-bold text-gray-900">Preferred time:</span>{" "}
-                {formatTime(card.preferred_time)}
-              </p>
-
-              <p className="line-clamp-1">
-                <span className="font-bold text-gray-900">Location:</span>{" "}
-                {card.location || "Not specified"}
-              </p>
-            </div>
-
-            <div className="mt-auto flex gap-3 border-t border-gray-200 pt-5">
-              <button
-                type="button"
-                onClick={() => handleSaveCard(card.id)}
-                className={
-                  savedCardIds.includes(card.id)
-                    ? "flex-1 rounded-lg bg-red-800 px-4 py-3 text-base font-semibold text-white hover:bg-red-900"
-                    : "flex-1 rounded-lg border border-red-800 bg-white px-4 py-3 text-base font-semibold text-red-800 hover:bg-red-50"
-                }
-              >
-                {savedCardIds.includes(card.id) ? "Unsave Card" : "Save Card"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleRequestCard(card)}
-                className={
-                  requestCardIds.includes(card.id)
-                    ? "flex-1 rounded-lg bg-red-800 px-4 py-3 text-base font-semibold text-white hover:bg-red-900"
-                    : "flex-1 rounded-lg border border-red-800 bg-white px-4 py-3 text-base font-semibold text-red-800 hover:bg-red-50"
-                }
-              >
-                {requestCardIds.includes(card.id) ? "Interested" : "Interest"}
-              </button>
-            </div>
-          </div>
-        ))}
-      </section>
 
       <div className="flex flex-wrap gap-4">
         <Link

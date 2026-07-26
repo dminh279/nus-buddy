@@ -299,7 +299,7 @@ export default function ChatPage() {
               </div>
             ) : (
               <p className="mt-2 text-gray-500">
-                Matched user's profile is unavailable.
+                Matched user&apos;s profile is unavailable.
               </p>
             )}
           </section>

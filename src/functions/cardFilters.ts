@@ -1,6 +1,13 @@
 import { formatTime } from "@/functions/formatTime";
 import type { Card } from "@/types/card";
 
+export function compareCardsByTime(firstCard: Card, secondCard: Card): number {
+  return (
+    new Date(firstCard.preferred_time).getTime() -
+    new Date(secondCard.preferred_time).getTime()
+  );
+}
+
 export function matchesCardSearch(card: Card, searchText: string): boolean {
   const searchTerm = searchText.toLowerCase();
 

@@ -39,44 +39,41 @@ export default function ProfilePage() {
     setGender(profileData.gender || "");
   }
 
-  async function loadProfile() {
-    setIsLoading(true);
-
-    try {
-      const getUser = await supabase.auth.getUser();
-      const user = getUser.data.user;
-      const userError = getUser.error;
-
-      if (userError || user == null) {
-        alert("You must be logged in to view your profile.");
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from("profiles")
-        .select(
-          "id, user_id, name, major, year_of_study, student_type, interests, bio, gender"
-        )
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (error) {
-        alert(error.message);
-        return;
-      }
-
-      setProfile(data);
-
-      if (data) {
-        fillForm(data);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   useEffect(() => {
-    loadProfile();
+    async function loadProfile() {
+      try {
+        const getUser = await supabase.auth.getUser();
+        const user = getUser.data.user;
+        const userError = getUser.error;
+
+        if (userError || user == null) {
+          alert("You must be logged in to view your profile.");
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from("profiles")
+          .select(
+            "id, user_id, name, major, year_of_study, student_type, interests, bio, gender"
+          )
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (error) {
+          alert(error.message);
+          return;
+        }
+
+        setProfile(data);
+
+        if (data) {
+          fillForm(data);
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    void loadProfile();
   }, []);
 
   async function handleSaveChanges(event: FormEvent<HTMLFormElement>) {

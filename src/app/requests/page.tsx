@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import type { CardRequest, RequestWithCard } from "@/types/request";
-import { formatTime } from "@/functions/formatTime";
+import { CardItem } from "@/components/cards/CardItem";
 
 export default function RequestedCardsPage() {
   const [requestedItems, setRequestedItems] = useState<RequestWithCard[]>([]);
@@ -143,65 +143,29 @@ export default function RequestedCardsPage() {
 
           <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {requestedItems.map((item) => (
-              <div
-                key={item.request.id}
-                className="flex min-h-[340px] flex-col rounded-2xl border border-gray-300 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="line-clamp-2 text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
-                    {item.card.title}
-                  </h2>
+              <CardItem key={item.request.id} card={item.card}>
+                {item.request.status === "pending" && (
+                  <button
+                    type="button"
+                    onClick={() => handleUnrequestCard(item.request)}
+                    className="w-full rounded-lg bg-red-800 px-4 py-3 text-base font-semibold text-white hover:bg-red-900"
+                  >
+                    Unrequest Card
+                  </button>
+                )}
 
-                  <span className="shrink-0 rounded-full bg-red-50 px-4 py-1.5 text-base font-semibold text-red-800">
-                    {item.card.category}
-                  </span>
-                </div>
+                {item.request.status === "rejected" && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center font-bold text-red-800">
+                    Your request has been rejected
+                  </div>
+                )}
 
-                <div className="mt-5 space-y-4 text-lg leading-8 text-gray-700">
-                  <p className="line-clamp-3">
-                    <span className="font-bold text-gray-900">
-                      Description:
-                    </span>{" "}
-                    {item.card.description || "No description"}
-                  </p>
-
-                  <p>
-                    <span className="font-bold text-gray-900">
-                      Preferred time:
-                    </span>{" "}
-                    {formatTime(item.card.preferred_time)}
-                  </p>
-
-                  <p className="line-clamp-1">
-                    <span className="font-bold text-gray-900">Location:</span>{" "}
-                    {item.card.location || "Not specified"}
-                  </p>
-                </div>
-
-                <div className="mt-auto border-t border-gray-200 pt-5">
-                  {item.request.status === "pending" && (
-                    <button
-                      type="button"
-                      onClick={() => handleUnrequestCard(item.request)}
-                      className="w-full rounded-lg bg-red-800 px-4 py-3 text-base font-semibold text-white transition hover:bg-red-900"
-                    >
-                      Unrequest Card
-                    </button>
-                  )}
-
-                  {item.request.status === "rejected" && (
-                    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center text-base font-bold text-red-800">
-                      Your request has been rejected
-                    </div>
-                  )}
-
-                  {item.request.status === "accepted" && (
-                    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-center text-base font-bold text-green-800">
-                      Your request has been accepted
-                    </div>
-                  )}
-                </div>
-              </div>
+                {item.request.status === "accepted" && (
+                  <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-center font-bold text-green-800">
+                    Your request has been accepted
+                  </div>
+                )}
+              </CardItem>
             ))}
           </section>
         </>

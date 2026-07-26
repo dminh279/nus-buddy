@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Card } from "@/types/card";
 import { formatTime } from "@/functions/formatTime";
 import type { PublicProfile } from "@/types/profile";
+import { CardItem } from "@/components/cards/CardItem";
 
 type Match = {
   id: number;
@@ -191,88 +192,63 @@ export default function MatchesPage() {
 
       <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {matchItems.map((item) => (
-          <div
+          <CardItem
             key={item.match.id}
-            className="flex min-h-[380px] flex-col rounded-2xl border border-gray-300 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <h2 className="line-clamp-2 text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
-                {item.card.title}
-              </h2>
-
-              <span className="shrink-0 rounded-full bg-red-50 px-4 py-1.5 text-base font-semibold text-red-800">
-                {item.card.category}
-              </span>
-            </div>
-
-            <div className="mt-5 rounded-xl bg-orange-50 p-4">
-              <p className="text-sm font-bold uppercase tracking-wide text-red-800">
-                Matched with
-              </p>
-
-              {item.otherUser ? (
-                <div className="mt-2">
-                  <h3 className="text-2xl font-bold text-gray-900">
-                    {item.otherUser.name}
-                  </h3>
-
-                  <p className="mt-1 text-gray-700">
-                    {item.otherUser.major || "Major not specified"}
-                    {item.otherUser.year_of_study !== "" &&
-                      " · " + item.otherUser.year_of_study}
-                  </p>
-
-                  {item.otherUser.student_type !== "" && (
-                    <p className="text-gray-600">
-                      {item.otherUser.student_type}
-                    </p>
-                  )}
-
-                  {item.otherUser.interests && (
-                    <p className="mt-2 line-clamp-2 text-gray-700">
-                      <span className="font-semibold">Interests:</span>{" "}
-                      {item.otherUser.interests}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <p className="mt-2 text-gray-500">
-                  Profile information is unavailable.
+            card={item.card}
+            minimumHeight="min-h-[380px]"
+            extraContent={
+              <div className="mt-5 rounded-xl bg-orange-50 p-4">
+                <p className="text-sm font-bold uppercase tracking-wide text-red-800">
+                  Matched with
                 </p>
-              )}
-            </div>
 
-            <div className="mt-5 space-y-4 text-lg leading-8 text-gray-700">
-              <p className="line-clamp-3">
-                <span className="font-bold text-gray-900">Description:</span>{" "}
-                {item.card.description || "No description"}
-              </p>
+                {item.otherUser ? (
+                  <div className="mt-2">
+                    <h3 className="text-2xl font-bold text-gray-900">
+                      {item.otherUser.name}
+                    </h3>
 
-              <p>
-                <span className="font-bold text-gray-900">Preferred time:</span>{" "}
-                {formatTime(item.card.preferred_time)}
-              </p>
+                    <p className="mt-1 text-gray-700">
+                      {item.otherUser.major || "Major not specified"}
 
-              <p className="line-clamp-1">
-                <span className="font-bold text-gray-900">Location:</span>{" "}
-                {item.card.location || "Not specified"}
-              </p>
+                      {item.otherUser.year_of_study !== "" &&
+                        " · " + item.otherUser.year_of_study}
+                    </p>
 
+                    {item.otherUser.student_type !== "" && (
+                      <p className="text-gray-600">
+                        {item.otherUser.student_type}
+                      </p>
+                    )}
+
+                    {item.otherUser.interests && (
+                      <p className="mt-2 line-clamp-2 text-gray-700">
+                        <span className="font-semibold">Interests:</span>{" "}
+                        {item.otherUser.interests}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-gray-500">
+                    Profile information is unavailable.
+                  </p>
+                )}
+              </div>
+            }
+            afterDetails={
               <p className="text-base text-gray-500">
                 <span className="font-semibold text-gray-700">Matched at:</span>{" "}
                 {formatTime(item.match.created_at)}
               </p>
-            </div>
-
-            <div className="mt-auto border-t border-gray-200 pt-5">
-              <Link
-                href={`/chat/${item.match.id}`}
-                className="block w-full rounded-lg bg-red-800 px-4 py-3 text-center text-base font-semibold text-white transition hover:bg-red-900"
-              >
-                Open Chat
-              </Link>
-            </div>
-          </div>
+            }
+          >
+            <Link
+              href={`/chat/${item.match.id}`}
+              className="block w-full rounded-lg bg-red-800 px-4 py-3 text-center font-semibold text-white hover:bg-red-900"
+            >
+              Open Chat
+            </Link>
+          </CardItem>
         ))}
       </section>
 
