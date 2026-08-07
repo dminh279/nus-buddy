@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
 
 type Profile = {
   name: string;
@@ -63,9 +64,9 @@ function BellIcon() {
 export default function DashboardPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   async function loadProfile() {
-
     try {
       const getUser = await supabase.auth.getUser();
       const user = getUser.data.user;
@@ -93,6 +94,17 @@ export default function DashboardPage() {
     }
   }
 
+  async function handleLogout() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    alert("Error logging out. Please try again.");
+    return;
+  }
+
+  router.push("/login");
+  router.refresh();
+}
   useEffect(() => {
     loadProfile();
   }, []);
@@ -139,6 +151,14 @@ export default function DashboardPage() {
             >
               {isLoading ? "..." : profileInitial}
             </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-full border-2 border-[#9f1239] bg-white px-6 py-3 font-bold text-[#9f1239] transition hover:bg-red-50 hover:-translate-y-1"
+            >
+              Log Out
+            </button>
           </div>
         </div>
       </header>
