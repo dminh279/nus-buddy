@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { categoryOptions } from "@/consts/cardCategories";
+import Link from "next/link";
 
 export default function CreateCardPage() {
   const [title, setTitle] = useState("");
@@ -124,6 +125,12 @@ export default function CreateCardPage() {
             Save Card
           </button>
         </form>
+        <Link
+        href="/dashboard"
+        className="fixed bottom-8 left-8 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+        >
+          Return to dashboard
+        </Link>
       </div>
     </main>
   );
