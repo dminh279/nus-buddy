@@ -79,17 +79,18 @@ export default function NotificationsPage() {
 
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
-      <h1 className="mb-5 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
-        Notifications
-      </h1>
-
       {/*loading state*/}
       {isLoading ? (
-        <p className="flex gap-4 flex-col text-5xl [font-family:var(--font-baloo-bhai-2)] text-gray-700">
-          Loading notifications...
-        </p>
+        <div className="flex min-h-screen items-center justify-center bg-orange-50">
+          <p className="text-2xl font-bold text-gray-900">
+            Loading notifications...
+          </p>
+        </div>
       ) : (
         <>
+          <h1 className="mb-5 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+            Notifications
+          </h1>
           {notifications.length === 0 && (
             <p className="mb-6 text-2xl font-bold">No notifications found</p>
           )}
@@ -132,17 +133,17 @@ export default function NotificationsPage() {
               </div>
             ))}
           </section>
+
+          <div className="flex gap-4">
+            <Link
+              href="/dashboard"
+              className="mt-4 inline-block rounded-lg bg-red-800 px-6 py-3 text-white"
+            >
+              Return to dashboard
+            </Link>
+          </div>
         </>
       )}
-
-      <div className="flex gap-4">
-        <Link
-          href="/dashboard"
-          className="mt-4 inline-block rounded-lg bg-red-800 px-6 py-3 text-white"
-        >
-          Return to dashboard
-        </Link>
-      </div>
     </main>
   );
 }

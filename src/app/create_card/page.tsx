@@ -125,8 +125,8 @@ export default function CreateCardPage() {
           </button>
         </form>
         <Link
-        href="/dashboard"
-        className="fixed bottom-8 left-8 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+          href="/dashboard"
+          className="fixed bottom-8 left-8 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
         >
           Return to dashboard
         </Link>

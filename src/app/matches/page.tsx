@@ -25,7 +25,6 @@ type MatchWithDetails = {
 
 export default function MatchesPage() {
   const [matchItems, setMatchItems] = useState<MatchWithDetails[]>([]);
-
   const [isLoading, setIsLoading] = useState(true);
 
   async function loadMatches() {
@@ -171,109 +170,110 @@ export default function MatchesPage() {
 
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
-      <h1 className="mb-8 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
-        Matches
-      </h1>
-
       {/*loading state*/}
       {isLoading ? (
-        <p className="flex gap-4 flex-col text-5xl [font-family:var(--font-baloo-bhai-2)] text-gray-700">
-          Loading matches...
-        </p>
+        <div className="flex min-h-screen items-center justify-center bg-orange-50">
+          <p className="text-2xl font-bold text-gray-900">Loading matches...</p>
+        </div>
       ) : (
         <>
+          <h1 className="mb-8 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+            Matches
+          </h1>
           {matchItems.length === 0 && (
             <p className="mb-6 text-2xl font-bold">
               You do not have any matches yet.
             </p>
           )}
-        </>
-      )}
 
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {matchItems.map((item) => (
-          <CardItem
-            key={item.match.id}
-            card={item.card}
-            minimumHeight="min-h-[380px]"
-            extraContent={
-              <div className="mt-5 rounded-xl bg-orange-50 p-4">
-                <p className="text-sm font-bold uppercase tracking-wide text-red-800">
-                  Matched with
-                </p>
-
-                {item.otherUser ? (
-                  <div className="mt-2">
-                    <h3 className="text-2xl font-bold text-gray-900">
-                      {item.otherUser.name}
-                    </h3>
-
-                    <p className="mt-1 text-gray-700">
-                      {item.otherUser.major || "Major not specified"}
-
-                      {item.otherUser.year_of_study !== "" &&
-                        " · " + item.otherUser.year_of_study}
+          <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {matchItems.map((item) => (
+              <CardItem
+                key={item.match.id}
+                card={item.card}
+                minimumHeight="min-h-[380px]"
+                extraContent={
+                  <div className="mt-5 rounded-xl bg-orange-50 p-4">
+                    <p className="text-sm font-bold uppercase tracking-wide text-red-800">
+                      Matched with
                     </p>
 
-                    {item.otherUser.student_type !== "" && (
-                      <p className="text-gray-600">
-                        {item.otherUser.student_type}
-                      </p>
-                    )}
+                    {item.otherUser ? (
+                      <div className="mt-2">
+                        <h3 className="text-2xl font-bold text-gray-900">
+                          {item.otherUser.name}
+                        </h3>
 
-                    {item.otherUser.interests && (
-                      <p className="mt-2 break-all text-gray-700">
-                        <span className="font-semibold">Interests:</span>{" "}
-                        {item.otherUser.interests}
-                      </p>
-                    )}
+                        <p className="mt-1 text-gray-700">
+                          {item.otherUser.major || "Major not specified"}
 
-                    {item.otherUser.bio && (
-                      <p className="mt-2 break-all text-gray-700">
-                        <span className="font-semibold">Bio:</span>{" "}
-                        {item.otherUser.bio}
+                          {item.otherUser.year_of_study !== "" &&
+                            " · " + item.otherUser.year_of_study}
+                        </p>
+
+                        {item.otherUser.student_type !== "" && (
+                          <p className="text-gray-600">
+                            {item.otherUser.student_type}
+                          </p>
+                        )}
+
+                        {item.otherUser.interests && (
+                          <p className="mt-2 break-all text-gray-700">
+                            <span className="font-semibold">Interests:</span>{" "}
+                            {item.otherUser.interests}
+                          </p>
+                        )}
+
+                        {item.otherUser.bio && (
+                          <p className="mt-2 break-all text-gray-700">
+                            <span className="font-semibold">Bio:</span>{" "}
+                            {item.otherUser.bio}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-gray-500">
+                        Profile information is unavailable.
                       </p>
                     )}
                   </div>
-                ) : (
-                  <p className="mt-2 text-gray-500">
-                    Profile information is unavailable.
+                }
+                afterDetails={
+                  <p className="text-base text-gray-500">
+                    <span className="font-semibold text-gray-700">
+                      Matched at:
+                    </span>{" "}
+                    {formatTime(item.match.created_at)}
                   </p>
-                )}
-              </div>
-            }
-            afterDetails={
-              <p className="text-base text-gray-500">
-                <span className="font-semibold text-gray-700">Matched at:</span>{" "}
-                {formatTime(item.match.created_at)}
-              </p>
-            }
-          >
+                }
+              >
+                <Link
+                  href={`/chat/${item.match.id}`}
+                  className="block w-full rounded-lg bg-red-800 px-4 py-3 text-center font-semibold text-white hover:bg-red-900"
+                >
+                  Open Chat
+                </Link>
+              </CardItem>
+            ))}
+          </section>
+
+          <div className="flex flex-wrap gap-4">
             <Link
-              href={`/chat/${item.match.id}`}
-              className="block w-full rounded-lg bg-red-800 px-4 py-3 text-center font-semibold text-white hover:bg-red-900"
+              href="/dashboard"
+              className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
             >
-              Open Chat
+              Return to dashboard
             </Link>
-          </CardItem>
-        ))}
-      </section>
 
-      <div className="flex flex-wrap gap-4">
-        <Link
-          href="/dashboard"
-          className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
-        >
-          Return to dashboard
-        </Link>
-
-        <Link
-          href="/cards"
-          className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
-        >
-          Browse Cards
-        </Link>
-      </div>
+            <Link
+              href="/cards"
+              className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+            >
+              Browse Cards
+            </Link>
+          </div>
+        </>
+      )}
     </main>
   );
 }

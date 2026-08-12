@@ -13,21 +13,21 @@ type Profile = {
 const actions = [
   {
     title: "Saved Cards",
-    description: "Return to the profiles you saved.",
+    description: "View the cards you have saved.",
     href: "/saved",
     icon: "♥",
     background: "bg-white",
   },
   {
     title: "My Requests",
-    description: "Review connection requests you have sent.",
+    description: "Review interest requests you have sent.",
     href: "/requests",
     icon: "↗",
     background: "bg-[#fff3e7]",
   },
   {
     title: "Requests Received",
-    description: "Check who wants to connect with you.",
+    description: "See who wants to connect with you.",
     href: "/received_requests",
     icon: "↙",
     background: "bg-white",

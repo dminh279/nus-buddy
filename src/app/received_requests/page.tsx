@@ -7,7 +7,9 @@ import type { CardRequest, RequestWithCard } from "@/types/request";
 import { CardItem } from "@/components/cards/CardItem";
 
 export default function ReceivedRequestsPage() {
-  const [receivedRequests, setReceivedRequests] = useState<RequestWithCard[]>([]);
+  const [receivedRequests, setReceivedRequests] = useState<RequestWithCard[]>(
+    []
+  );
   const [isLoading, setIsLoading] = useState(true);
 
   async function handleMatchCard(request: CardRequest) {
@@ -180,17 +182,18 @@ export default function ReceivedRequestsPage() {
 
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
-      <h1 className="mb-8 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
-        Received Requests
-      </h1>
-
-      {/*loading state*/}
       {isLoading ? (
-        <p className="flex gap-4 flex-col text-5xl [font-family:var(--font-baloo-bhai-2)] text-gray-700">
-          Loading received requests...
-        </p>
+        <div className="flex min-h-screen items-center justify-center bg-orange-50">
+          <p className="text-2xl font-bold text-gray-900">
+            Loading received requests...
+          </p>
+        </div>
       ) : (
         <>
+          <h1 className="mb-8 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+            Received Requests
+          </h1>
+
           {receivedRequests.length === 0 && (
             <p className="mb-6 text-2xl font-bold">
               You have not received any requests yet!
@@ -220,24 +223,24 @@ export default function ReceivedRequestsPage() {
               </CardItem>
             ))}
           </section>
+
+          <div className="flex flex-wrap gap-4">
+            <Link
+              href="/dashboard"
+              className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+            >
+              Return to dashboard
+            </Link>
+
+            <Link
+              href="/cards"
+              className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+            >
+              Browse Cards
+            </Link>
+          </div>
         </>
       )}
-
-      <div className="flex flex-wrap gap-4">
-        <Link
-          href="/dashboard"
-          className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
-        >
-          Return to dashboard
-        </Link>
-
-        <Link
-          href="/cards"
-          className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
-        >
-          Browse Cards
-        </Link>
-      </div>
     </main>
   );
 }

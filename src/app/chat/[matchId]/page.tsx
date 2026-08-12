@@ -19,7 +19,8 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [currentUserId, setCurrentUserId] = useState("");
-  const [otherUserProfile, setOtherUserProfile] = useState<PublicProfile | null>(null);
+  const [otherUserProfile, setOtherUserProfile] =
+    useState<PublicProfile | null>(null);
   const [accessError, setAccessError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
@@ -231,20 +232,21 @@ export default function ChatPage() {
     };
   }, [checkChatAccess, loadMessages, matchId]);
 
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-orange-50">
+        <p className="text-2xl font-bold text-gray-900">Loading chat...</p>
+      </div>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
       <h1 className="mb-5 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
         Chat
       </h1>
 
-      {/*loading state*/}
-      {isLoading && (
-        <p className="flex gap-4 flex-col text-5xl [font-family:var(--font-baloo-bhai-2)] text-gray-700">
-          Loading chat...
-        </p>
-      )}
-
-      {!isLoading && accessError !== "" && (
+      {accessError !== "" && (
         <div className="rounded border bg-white p-4">
           <p className="text-xl font-bold text-red-800">{accessError}</p>
           <Link
@@ -256,7 +258,7 @@ export default function ChatPage() {
         </div>
       )}
 
-      {!isLoading && accessError === "" && (
+      {accessError === "" && (
         <>
           <section className="mb-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-bold uppercase tracking-wide text-red-800">

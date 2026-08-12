@@ -398,12 +398,12 @@ function ProfileField({
       <p className="mt-1 text-sm leading-6 text-gray-800 break-all">
         {value?.trim() || "Not provided"}
       </p>
-       <Link
+      <Link
         href="/dashboard"
         className="fixed bottom-8 left-8 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
-        >
-          Return to dashboard
-        </Link>
+      >
+        Return to dashboard
+      </Link>
     </div>
   );
 }

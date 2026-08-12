@@ -22,7 +22,9 @@ export default function CardsPage() {
   const searchTerm = searchcard.toLowerCase();
   const filteredCards = cards
     .filter((card) => matchesCardSearch(card, searchTerm))
-    .filter((card) => matchesTimeFilter(card.preferred_time, timeFilter, customTimeFilter))
+    .filter((card) =>
+      matchesTimeFilter(card.preferred_time, timeFilter, customTimeFilter)
+    )
     .filter((card) => {
       if (categoryFilter === "") {
         return true;
@@ -226,77 +228,76 @@ export default function CardsPage() {
 
   return (
     <main className="min-h-screen bg-orange-50 p-8 text-gray-900">
-      <input
-        type="text"
-        placeholder="Search for cards"
-        value={searchcard}
-        onChange={(event) => setSearchCard(event.target.value)}
-        className="mb-4 w-full max-w-md rounded-2xl border bg-white p-3 text-base outline-none hover:shadow-xl focus:border-red-800"
-      />
-
-      <h1 className="mb-5 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
-        Browse Cards
-      </h1>
-
-      <button
-        type="button"
-        className="mb-8 mr-6 rounded-lg bg-red-800 px-6 py-3 text-base font-bold text-white hover:bg-red-900"
-        onClick={() => {
-          const sortedCards = [...cards].sort(
-            (firstCard, secondCard) =>
-              new Date(firstCard.preferred_time).getTime() -
-              new Date(secondCard.preferred_time).getTime()
-          );
-
-          setCards(sortedCards);
-        }}
-      >
-        Upcoming
-      </button>
-
-      <select
-        className="mb-8 mr-4 rounded border bg-white px-3 py-2 text-base text-black"
-        value={categoryFilter}
-        onChange={(event) => setCategoryFilter(event.target.value)}
-      >
-        <option value="">All Categories</option>
-
-        {categoryOptions.map((category) => (
-          <option key={category} value={category}>
-            {category}
-          </option>
-        ))}
-      </select>
-
-      <select
-        className="mb-8 rounded border bg-white px-3 py-2 text-base text-black"
-        value={timeFilter}
-        onChange={(event) => setTimeFilter(event.target.value)}
-      >
-        <option value="">All Times</option>
-        <option value="today">Today</option>
-        <option value="tomorrow">Tomorrow</option>
-        <option value="this_week">This Week</option>
-        <option value="this_month">This Month</option>
-        <option value="custom">Custom</option>
-      </select>
-
-      {timeFilter === "custom" && (
-        <input
-          type="date"
-          value={customTimeFilter}
-          onChange={(event) => setCustomTimeFilter(event.target.value)}
-          className="mb-8 ml-4 rounded border bg-white p-2 text-base"
-        />
-      )}
-
       {/*loading state*/}
       {isLoading ? (
-        <p className="flex gap-4 flex-col text-5xl [font-family:var(--font-baloo-bhai-2)] text-gray-700">
-          Loading cards...
-        </p>
+        <div className="flex min-h-screen items-center justify-center bg-orange-50">
+          <p className="text-2xl font-bold text-gray-900">Loading cards...</p>
+        </div>
       ) : (
         <>
+          <input
+            type="text"
+            placeholder="Search for cards"
+            value={searchcard}
+            onChange={(event) => setSearchCard(event.target.value)}
+            className="mb-4 w-full max-w-md rounded-2xl border bg-white p-3 text-base outline-none hover:shadow-xl focus:border-red-800"
+          />
+
+          <h1 className="mb-5 mt-5 text-5xl font-bold text-red-800 [font-family:var(--font-baloo-bhai-2)]">
+            Browse Cards
+          </h1>
+
+          <button
+            type="button"
+            className="mb-8 mr-6 rounded-lg bg-red-800 px-6 py-3 text-base font-bold text-white hover:bg-red-900"
+            onClick={() => {
+              const sortedCards = [...cards].sort(
+                (firstCard, secondCard) =>
+                  new Date(firstCard.preferred_time).getTime() -
+                  new Date(secondCard.preferred_time).getTime()
+              );
+
+              setCards(sortedCards);
+            }}
+          >
+            Upcoming
+          </button>
+
+          <select
+            className="mb-8 mr-4 rounded border bg-white px-3 py-2 text-base text-black"
+            value={categoryFilter}
+            onChange={(event) => setCategoryFilter(event.target.value)}
+          >
+            <option value="">All Categories</option>
+
+            {categoryOptions.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="mb-8 rounded border bg-white px-3 py-2 text-base text-black"
+            value={timeFilter}
+            onChange={(event) => setTimeFilter(event.target.value)}
+          >
+            <option value="">All Times</option>
+            <option value="today">Today</option>
+            <option value="tomorrow">Tomorrow</option>
+            <option value="this_week">This Week</option>
+            <option value="this_month">This Month</option>
+            <option value="custom">Custom</option>
+          </select>
+
+          {timeFilter === "custom" && (
+            <input
+              type="date"
+              value={customTimeFilter}
+              onChange={(event) => setCustomTimeFilter(event.target.value)}
+              className="mb-8 ml-4 rounded border bg-white p-2 text-base"
+            />
+          )}
           {cards.length === 0 && (
             <p className="mb-6 text-2xl font-bold">
               No upcoming cards available for now
@@ -342,31 +343,31 @@ export default function CardsPage() {
               </CardItem>
             ))}
           </section>
+
+          <div className="flex flex-wrap gap-4">
+            <Link
+              href="/dashboard"
+              className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+            >
+              Return to dashboard
+            </Link>
+
+            <Link
+              href="/saved"
+              className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+            >
+              View Saved Cards
+            </Link>
+
+            <Link
+              href="/requests"
+              className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
+            >
+              View Requested Cards
+            </Link>
+          </div>
         </>
       )}
-
-      <div className="flex flex-wrap gap-4">
-        <Link
-          href="/dashboard"
-          className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
-        >
-          Return to dashboard
-        </Link>
-
-        <Link
-          href="/saved"
-          className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
-        >
-          View Saved Cards
-        </Link>
-
-        <Link
-          href="/requests"
-          className="mt-6 inline-block rounded-lg bg-red-800 px-6 py-3 text-base font-semibold text-white hover:bg-red-900"
-        >
-          View Requested Cards
-        </Link>
-      </div>
     </main>
   );
 }
