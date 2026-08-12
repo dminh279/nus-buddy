@@ -22,7 +22,7 @@ export function CardItem({
       className={`flex ${minimumHeight} flex-col rounded-2xl border border-gray-300 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg`}
     >
       <div className="flex items-start justify-between gap-4">
-        <h2 className="line-clamp-2 text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
+        <h2 className="break-words min-w-0 text-3xl font-bold text-gray-900 [font-family:var(--font-baloo-bhai-2)]">
           {card.title}
         </h2>
 
@@ -34,7 +34,7 @@ export function CardItem({
       {extraContent}
 
       <div className="mt-5 space-y-4 text-lg leading-8 text-gray-700">
-        <p className="line-clamp-3">
+        <p className="break-words min-w-0 flex-1 ">
           <span className="font-bold text-gray-900">Description:</span>{" "}
           {card.description || "No description"}
         </p>
@@ -44,7 +44,7 @@ export function CardItem({
           {formatTime(card.preferred_time)}
         </p>
 
-        <p className="line-clamp-1">
+        <p className="break-words min-w-0">
           <span className="font-bold text-gray-900">Location:</span>{" "}
           {card.location || "Not specified"}
         </p>

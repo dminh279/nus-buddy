@@ -69,10 +69,20 @@ export default function CreateCardPage() {
               type="text"
               placeholder="Title"
               value={title}
+              //max-length=40
               onChange={(event) => setTitle(event.target.value)}
               required
               className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
             />
+
+            {title.length > 40 && (
+              <p className="mt-1 text-right text-sm text-red-600">
+                Title cannot exceed 40 characters.
+              </p>
+            )}
+            <p className="mt-1 text-right text-sm text-gray-500">
+              {title.length}/40
+            </p>
           </div>
           <select
             className="block w-full rounded-2xl border border-black bg-white px-4 py-3 text-gray-900 outline-none focus:border-red-800"
@@ -91,9 +101,18 @@ export default function CreateCardPage() {
           <textarea
             className="block min-h-32 w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
             placeholder="Description"
+            //limit = 100 characters
             value={description}
             onChange={(event) => setDescription(event.target.value)}
           />
+          {description.length > 100 && (
+            <p className="mt-1 text-right text-sm text-red-600">
+              Description cannot exceed 100 characters.
+            </p>
+          )}
+          <p className="mt-1 text-right text-sm text-gray-500">
+            {description.length}/100
+          </p>
 
           <div>
             <label className="block mb-1 font-semibold text-gray-700">
@@ -113,9 +132,19 @@ export default function CreateCardPage() {
               type="text"
               placeholder="Location"
               value={location}
+              //limit = 20 characters
               onChange={(event) => setLocation(event.target.value)}
               className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
             />
+
+            {location.length > 20 && (
+              <p className="mt-1 text-right text-sm text-red-600">
+                Location cannot exceed 20 characters.
+              </p>
+            )}
+            <p className="mt-1 text-right text-sm text-gray-500">
+              {location.length}/20
+            </p>
           </div>
           <button
             type="submit"

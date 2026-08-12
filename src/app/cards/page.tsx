@@ -18,6 +18,8 @@ export default function CardsPage() {
   const [requestCardIds, setRequestCardIds] = useState<string[]>([]);
   const [matchedCardIds, setMatchedCardIds] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [showMyCardsOnly, setShowMyCardsOnly] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   const searchTerm = searchcard.toLowerCase();
   const filteredCards = cards
@@ -31,6 +33,13 @@ export default function CardsPage() {
       }
 
       return card.category === categoryFilter;
+    })
+    .filter((card) => {
+      if (!showMyCardsOnly) {
+        return true;
+      }
+
+      return card.user_id === currentUserId;
     })
     .filter((card) => !requestCardIds.includes(card.id))
     .filter((card) => !matchedCardIds.includes(card.id));
@@ -186,6 +195,18 @@ export default function CardsPage() {
     setSavedCardIds([...savedCardIds, cardId]);
   }
 
+  async function loadCurrentUser() {
+    const getUser = await supabase.auth.getUser();
+    const user = getUser.data.user;
+    const userError = getUser.error;
+
+    if (userError || user == null) {
+      return;
+    }
+
+    setCurrentUserId(user.id);
+  }
+
   async function loadCards() {
     const now = new Date().toISOString();
     const { data, error } = await supabase
@@ -217,6 +238,7 @@ export default function CardsPage() {
           loadSavedCardIds(),
           loadRequestCardIds(),
           loadMatchedCardIds(),
+          loadCurrentUser(),
         ]);
       } finally {
         setIsLoading(false);
@@ -289,6 +311,17 @@ export default function CardsPage() {
             <option value="this_month">This Month</option>
             <option value="custom">Custom</option>
           </select>
+
+          <label className="mb-8 ml-5 inline-flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              checked={showMyCardsOnly}
+              onChange={(event) => setShowMyCardsOnly(event.target.checked)}
+              className="h-4 w-4 accent-red-800"
+            />
+
+            <span className="text-base font-medium">My Cards Only</span>
+          </label>
 
           {timeFilter === "custom" && (
             <input
