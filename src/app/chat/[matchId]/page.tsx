@@ -19,10 +19,8 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [currentUserId, setCurrentUserId] = useState("");
-  const [otherUserProfile, setOtherUserProfile] =
-    useState<PublicProfile | null>(null);
+  const [otherUserProfile, setOtherUserProfile] = useState<PublicProfile | null>(null);
   const [accessError, setAccessError] = useState("");
-
   const [isLoading, setIsLoading] = useState(true);
 
   const params = useParams();

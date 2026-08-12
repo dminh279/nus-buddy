@@ -12,7 +12,6 @@ export default function CreateCardPage() {
   const [description, setDescription] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
   const [location, setLocation] = useState("");
-
   const router = useRouter();
 
   async function handleSaveCard(event: FormEvent<HTMLFormElement>) {

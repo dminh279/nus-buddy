@@ -95,16 +95,16 @@ export default function DashboardPage() {
   }
 
   async function handleLogout() {
-  const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
 
-  if (error) {
-    alert("Error logging out. Please try again.");
-    return;
+    if (error) {
+      alert("Error logging out. Please try again.");
+      return;
+    }
+
+    router.push("/login");
+    router.refresh();
   }
-
-  router.push("/login");
-  router.refresh();
-}
   useEffect(() => {
     loadProfile();
   }, []);

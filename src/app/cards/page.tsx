@@ -17,15 +17,12 @@ export default function CardsPage() {
   const [savedCardIds, setSavedCardIds] = useState<string[]>([]);
   const [requestCardIds, setRequestCardIds] = useState<string[]>([]);
   const [matchedCardIds, setMatchedCardIds] = useState<string[]>([]);
-
   const [isLoading, setIsLoading] = useState(true);
 
   const searchTerm = searchcard.toLowerCase();
   const filteredCards = cards
     .filter((card) => matchesCardSearch(card, searchTerm))
-    .filter((card) =>
-      matchesTimeFilter(card.preferred_time, timeFilter, customTimeFilter)
-    )
+    .filter((card) => matchesTimeFilter(card.preferred_time, timeFilter, customTimeFilter))
     .filter((card) => {
       if (categoryFilter === "") {
         return true;

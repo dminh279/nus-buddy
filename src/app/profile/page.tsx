@@ -13,7 +13,6 @@ export default function ProfilePage() {
   const [interests, setInterests] = useState("");
   const [bio, setBio] = useState("");
   const [gender, setGender] = useState("");
-
   const router = useRouter();
 
   async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {

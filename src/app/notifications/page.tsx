@@ -17,11 +17,9 @@ type Notification = {
 };
 
 export default function NotificationsPage() {
-  const router = useRouter();
-
   const [notifications, setNotifications] = useState<Notification[]>([]);
-
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   async function loadNotifications() {
     try {

@@ -7,10 +7,7 @@ import type { CardRequest, RequestWithCard } from "@/types/request";
 import { CardItem } from "@/components/cards/CardItem";
 
 export default function ReceivedRequestsPage() {
-  const [receivedRequests, setReceivedRequests] = useState<RequestWithCard[]>(
-    []
-  );
-
+  const [receivedRequests, setReceivedRequests] = useState<RequestWithCard[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   async function handleMatchCard(request: CardRequest) {

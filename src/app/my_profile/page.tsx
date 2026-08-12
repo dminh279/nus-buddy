@@ -22,7 +22,6 @@ export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-
   const [major, setMajor] = useState("");
   const [yearOfStudy, setYearOfStudy] = useState("");
   const [studentType, setStudentType] = useState("");
@@ -322,9 +321,19 @@ export default function ProfilePage() {
                 type="text"
                 value={interests}
                 onChange={(event) => setInterests(event.target.value)}
+                //maxLength={100}
                 placeholder="Interests"
                 className="w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
               />
+
+              {interests.length > 100 && (
+                <p className="mt-1 text-right text-sm text-red-600">
+                  Interests cannot exceed 100 characters.
+                </p>
+              )}
+              <p className="mt-1 text-right text-sm text-gray-500">
+                {interests.length}/100
+              </p>
             </div>
 
             <div>
@@ -336,8 +345,18 @@ export default function ProfilePage() {
                 value={bio}
                 onChange={(event) => setBio(event.target.value)}
                 placeholder="Short bio"
+                //maxLength={190} //discord's bio limit=))0
                 className="min-h-28 w-full rounded-2xl border border-black px-4 py-3 outline-none focus:border-red-800"
               />
+
+              {bio.length > 190 && (
+                <p className="mt-1 text-right text-sm text-red-600">
+                  Bio cannot exceed 190 characters.
+                </p>
+              )}
+              <p className="mt-1 text-right text-sm text-gray-500">
+                {bio.length}/190
+              </p>
             </div>
 
             <button
@@ -371,12 +390,12 @@ function ProfileField({
   value: string | null;
 }) {
   return (
-    <div className="h-full rounded-2xl bg-orange-50 px-4 py-3">
+    <div className="h-full rounded-2xl bg-orange-50 px-4 py-3 min-w-0">
       <p className="text-xs font-bold uppercase tracking-wide text-red-800">
         {label}
       </p>
 
-      <p className="mt-1 text-sm leading-6 text-gray-800">
+      <p className="mt-1 text-sm leading-6 text-gray-800 break-all">
         {value?.trim() || "Not provided"}
       </p>
        <Link

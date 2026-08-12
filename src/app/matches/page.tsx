@@ -222,9 +222,16 @@ export default function MatchesPage() {
                     )}
 
                     {item.otherUser.interests && (
-                      <p className="mt-2 line-clamp-2 text-gray-700">
+                      <p className="mt-2 break-all text-gray-700">
                         <span className="font-semibold">Interests:</span>{" "}
                         {item.otherUser.interests}
+                      </p>
+                    )}
+
+                    {item.otherUser.bio && (
+                      <p className="mt-2 break-all text-gray-700">
+                        <span className="font-semibold">Bio:</span>{" "}
+                        {item.otherUser.bio}
                       </p>
                     )}
                   </div>

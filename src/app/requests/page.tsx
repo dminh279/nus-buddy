@@ -8,7 +8,6 @@ import { CardItem } from "@/components/cards/CardItem";
 
 export default function RequestedCardsPage() {
   const [requestedItems, setRequestedItems] = useState<RequestWithCard[]>([]);
-
   const [isLoading, setIsLoading] = useState(true);
 
   async function loadRequestedCards() {
